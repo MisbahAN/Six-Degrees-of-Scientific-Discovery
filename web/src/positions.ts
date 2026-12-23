@@ -15,11 +15,11 @@ export function hash01(id: string): number {
   return ((h >>> 0) % 100000) / 100000;
 }
 
-// childPosition fans children around the parent, leaning away from the side the
-// search started on, so the two searches grow towards each other.
-export function childPosition(parent: Point, id: string, depth: number, lean: 1 | -1): Point {
-  const spread = hash01(id);
-  const angle = (lean === 1 ? 0 : Math.PI) + (spread - 0.5) * Math.PI * 0.9;
+// childPosition fans a child out from its parent, leaning towards the node the
+// search is heading for, so both ends grow towards each other.
+export function childPosition(parent: Point, id: string, depth: number, toward: Point): Point {
+  const heading = Math.atan2(toward.y - parent.y, toward.x - parent.x);
+  const angle = heading + (hash01(id) - 0.5) * Math.PI * 0.9;
   const radius = (0.16 / Math.sqrt(depth)) * (0.55 + hash01(`${id}:r`) * 0.9);
   return { x: parent.x + Math.cos(angle) * radius, y: parent.y + Math.sin(angle) * radius };
 }
