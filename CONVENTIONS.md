@@ -18,6 +18,9 @@
 - Issues: 3–8 word title, 1–2 plain lines.
 - Small PRs. Squash merge only after CI passes. Never force-push main.
 
+## Credit
+- No README credit section. Never name another project or its author as inspiration in files, commits, PRs or docs (Misbah's call, 2026-12-23).
+
 ## Numbers
 - Every number on the site or in the README is measured, with the hardware and setup stated. Never invent one.
 - A load test is not real users. Say "simulated users".
