@@ -120,6 +120,27 @@ export class Scene {
       if (next) this.pathEdges.add(this.link(n.id, next.id));
     }
     this.sigma.refresh();
+    this.frame(path);
+  }
+
+  // Zooms in so the path fills the screen: it is the answer, the rest is context.
+  private frame(path: ApiNode[]) {
+    const spots = path.flatMap((n) => this.sigma.getNodeDisplayData(n.id) ?? []);
+    if (spots.length === 0) return;
+    const xs = spots.map((p) => p.x);
+    const ys = spots.map((p) => p.y);
+    const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800;
+    void this.sigma
+      .getCamera()
+      .animate(
+        {
+          x: (Math.min(...xs) + Math.max(...xs)) / 2,
+          y: (Math.min(...ys) + Math.max(...ys)) / 2,
+          ratio: Math.min(1, Math.max(0.1, span * 1.8)),
+        },
+        { duration },
+      );
   }
 
   /** Removes every node a search added and returns the map to its resting state. */
