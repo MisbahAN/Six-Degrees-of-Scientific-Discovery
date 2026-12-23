@@ -9,14 +9,16 @@ test("hash is steady and in range", () => {
   }
 });
 
-test("children of the start side lean right, of the end side lean left", () => {
+test("children land on the side of the node the search is heading for", () => {
   const parent = { x: 0, y: 0 };
-  let right = 0;
-  let left = 0;
-  for (let i = 0; i < 50; i++) {
-    right += childPosition(parent, `Q${i}`, 1, 1).x > 0 ? 1 : 0;
-    left += childPosition(parent, `Q${i}`, 1, -1).x < 0 ? 1 : 0;
+  for (const toward of [
+    { x: 1, y: 0 },
+    { x: -1, y: 0 },
+    { x: 0, y: 1 },
+  ]) {
+    for (let i = 0; i < 50; i++) {
+      const child = childPosition(parent, `Q${i}`, 1, toward);
+      expect(child.x * toward.x + child.y * toward.y).toBeGreaterThan(0);
+    }
   }
-  expect(right).toBe(50);
-  expect(left).toBe(50);
 });

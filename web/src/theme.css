@@ -11,7 +11,7 @@
   --path: #5fd4e8;
   --path-ink: #05222a;
   --endpoint: #ffc15a;
-  --edge: #2a3654;
+  --edge: rgba(122, 142, 196, 0.16);
   --node: #3a4870;
   --font: "Geist Variable", system-ui, sans-serif;
   --mono: "Geist Mono Variable", ui-monospace, monospace;
@@ -30,7 +30,7 @@
     --path: #0b7f95;
     --path-ink: #ffffff;
     --endpoint: #c47a00;
-    --edge: #c4cce0;
+    --edge: rgba(60, 80, 140, 0.18);
     --node: #9aa6c4;
   }
 }
@@ -66,4 +66,51 @@ input {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.stage {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 500px at 50% 62%, color-mix(in srgb, var(--path) 8%, transparent), transparent 70%),
+    var(--bg);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-dim);
+}
+
+.top {
+  position: relative;
+  padding: 28px 40px;
+  font-size: 14px;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.top b {
+  color: var(--text);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.status {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font: 12px var(--mono);
+  color: var(--text-faint);
 }
