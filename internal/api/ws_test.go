@@ -65,9 +65,9 @@ func readMsg(t *testing.T, conn *websocket.Conn) map[string]any {
 	return msg
 }
 
-func sendSearch(t *testing.T, conn *websocket.Conn, from, to string) {
+func sendSearch(t *testing.T, conn *websocket.Conn, to string) {
 	t.Helper()
-	data, _ := json.Marshal(searchRequest{Type: "search", From: from, To: to})
+	data, _ := json.Marshal(searchRequest{Type: "search", From: "Q1", To: to})
 	if err := conn.Write(context.Background(), websocket.MessageText, data); err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +76,7 @@ func sendSearch(t *testing.T, conn *websocket.Conn, from, to string) {
 func TestWSStreamsOneMessagePerLevel(t *testing.T) {
 	srv, _ := chainServer(t)
 	conn := dial(t, srv)
-	sendSearch(t, conn, "Q1", "Q8")
+	sendSearch(t, conn, "Q8")
 
 	if msg := readMsg(t, conn); msg["type"] != "start" {
 		t.Fatalf("first message = %v", msg)
@@ -102,7 +102,7 @@ func TestWSNoPathAndBadInput(t *testing.T) {
 	srv, _ := chainServer(t)
 	conn := dial(t, srv)
 
-	sendSearch(t, conn, "Q1", "Q9")
+	sendSearch(t, conn, "Q9")
 	readMsg(t, conn) // start
 	if msg := readMsg(t, conn); msg["type"] != "level" {
 		t.Fatalf("want a level, got %v", msg)
@@ -118,8 +118,8 @@ func TestWSNoPathAndBadInput(t *testing.T) {
 	}
 
 	for name, send := range map[string]func(){
-		"bad id":     func() { sendSearch(t, conn, "Q1", "nope") },
-		"unknown id": func() { sendSearch(t, conn, "Q1", "Q404") },
+		"bad id":     func() { sendSearch(t, conn, "nope") },
+		"unknown id": func() { sendSearch(t, conn, "Q404") },
 		"bad json":   func() { _ = conn.Write(context.Background(), websocket.MessageText, []byte("{")) },
 	} {
 		send()
