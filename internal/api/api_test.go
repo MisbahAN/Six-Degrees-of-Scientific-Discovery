@@ -131,3 +131,15 @@ func TestNodeAndSurpriseAndMeta(t *testing.T) {
 		}
 	}
 }
+
+func TestConstellation(t *testing.T) {
+	srv := testServer(t)
+	status, body := get(t, srv.URL+"/api/constellation")
+	nodes, _ := body["nodes"].([]any)
+	if status != 200 || len(nodes) == 0 {
+		t.Fatalf("status %d, body %v", status, body)
+	}
+	if first := nodes[0].(map[string]any); first["id"] == nil || first["x"] == nil {
+		t.Fatalf("node = %v", first)
+	}
+}
