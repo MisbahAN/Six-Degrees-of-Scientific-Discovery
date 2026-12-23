@@ -70,16 +70,16 @@ func (g *Graph) ShortestPath(ctx context.Context, from, to uint32, onLevel func(
 			if i%4096 == 0 && ctx.Err() != nil {
 				return Result{}, ctx.Err()
 			}
-			for _, h := range g.neighbors(u) {
-				if dist[side][h.to] != unseen {
+			for _, h := range g.Neighbors(u) {
+				if dist[side][h.To] != unseen {
 					continue
 				}
-				dist[side][h.to] = int32(depth)
-				step[side][h.to] = stepOf(u, h)
-				next = append(next, h.to)
+				dist[side][h.To] = int32(depth)
+				step[side][h.To] = stepOf(u, h)
+				next = append(next, h.To)
 				parents = append(parents, u)
-				if dist[other][h.to] != unseen {
-					meets = append(meets, h.to)
+				if dist[other][h.To] != unseen {
+					meets = append(meets, h.To)
 				}
 			}
 		}
@@ -105,10 +105,10 @@ func (g *Graph) ShortestPath(ctx context.Context, from, to uint32, onLevel func(
 // them, seen from the neighbour.
 type step struct {
 	parent uint32
-	half   half
+	half   Neighbor
 }
 
-func stepOf(parent uint32, h half) step { return step{parent, h} }
+func stepOf(parent uint32, h Neighbor) step { return step{parent, h} }
 
 func (g *Graph) assemble(meet, from, to uint32, steps [2][]step) Path {
 	var head []uint32
@@ -116,7 +116,7 @@ func (g *Graph) assemble(meet, from, to uint32, steps [2][]step) Path {
 	for v := meet; v != from; {
 		s := steps[0][v]
 		head = append(head, v)
-		headHops = append(headHops, Hop{s.half.rel, s.half.out})
+		headHops = append(headHops, Hop{s.half.Rel, s.half.Out})
 		v = s.parent
 	}
 	nodes := []uint32{from}
@@ -130,7 +130,7 @@ func (g *Graph) assemble(meet, from, to uint32, steps [2][]step) Path {
 		nodes = append(nodes, s.parent)
 		// The backward search stored the edge from the parent's side;
 		// walking forward we cross it from the other end.
-		hops = append(hops, Hop{s.half.rel, !s.half.out})
+		hops = append(hops, Hop{s.half.Rel, !s.half.Out})
 		v = s.parent
 	}
 	return Path{Nodes: nodes, Hops: hops}
@@ -148,15 +148,15 @@ func (g *Graph) ShortestPathPlain(from, to uint32) (Result, error) {
 	for len(queue) > 0 {
 		u := queue[0]
 		queue = queue[1:]
-		for _, h := range g.neighbors(u) {
-			if _, seen := parent[h.to]; seen {
+		for _, h := range g.Neighbors(u) {
+			if _, seen := parent[h.To]; seen {
 				continue
 			}
-			parent[h.to] = stepOf(u, h)
-			if h.to == to {
+			parent[h.To] = stepOf(u, h)
+			if h.To == to {
 				return Result{Path: g.walkBack(parent, from, to), Visited: len(parent)}, nil
 			}
-			queue = append(queue, h.to)
+			queue = append(queue, h.To)
 		}
 	}
 	return Result{}, ErrNoPath
@@ -168,7 +168,7 @@ func (g *Graph) walkBack(parent map[uint32]step, from, to uint32) Path {
 	for v := to; v != from; v = parent[v].parent {
 		s := parent[v]
 		nodes = append(nodes, v)
-		hops = append(hops, Hop{s.half.rel, s.half.out})
+		hops = append(hops, Hop{s.half.Rel, s.half.Out})
 	}
 	nodes = append(nodes, from)
 	for i, j := 0, len(nodes)-1; i < j; i, j = i+1, j-1 {

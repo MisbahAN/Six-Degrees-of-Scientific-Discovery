@@ -78,12 +78,12 @@ func (r Relation) Phrase(out bool) string {
 	return relationInfo[r].in
 }
 
-// half is one end of an edge as seen from a node. out is true when the stored
-// edge points away from that node.
-type half struct {
-	to  uint32
-	rel Relation
-	out bool
+// Neighbor is one end of an edge as seen from a node. Out is true when the
+// stored edge points away from that node.
+type Neighbor struct {
+	To  uint32
+	Rel Relation
+	Out bool
 }
 
 // Graph is read-only after Build and safe for concurrent searches.
@@ -91,7 +91,7 @@ type half struct {
 type Graph struct {
 	nodes   []Node
 	offsets []uint32 // node i's edges are adj[offsets[i]:offsets[i+1]]
-	adj     []half
+	adj     []Neighbor
 	idToIdx map[string]uint32
 }
 
@@ -172,18 +172,18 @@ func (b *Builder) Build() *Graph {
 	for i := range b.nodes {
 		offsets[i+1] = offsets[i] + degree[i]
 	}
-	adj := make([]half, offsets[len(b.nodes)])
+	adj := make([]Neighbor, offsets[len(b.nodes)])
 	next := append([]uint32(nil), offsets[:len(b.nodes)]...)
 	for _, e := range unique {
-		adj[next[e.source]] = half{e.target, e.rel, true}
+		adj[next[e.source]] = Neighbor{e.target, e.rel, true}
 		next[e.source]++
-		adj[next[e.target]] = half{e.source, e.rel, false}
+		adj[next[e.target]] = Neighbor{e.source, e.rel, false}
 		next[e.target]++
 	}
 	// Curated relations first, so the first parent a search finds is the best one.
 	for i := range b.nodes {
 		edges := adj[offsets[i]:offsets[i+1]]
-		sort.SliceStable(edges, func(x, y int) bool { return edges[x].rel < edges[y].rel })
+		sort.SliceStable(edges, func(x, y int) bool { return edges[x].Rel < edges[y].Rel })
 	}
 	return &Graph{nodes: b.nodes, offsets: offsets, adj: adj, idToIdx: b.idToIdx}
 }
@@ -206,9 +206,9 @@ func (g *Graph) Index(id string) (uint32, bool) {
 // ForEachEdge calls fn once per stored edge, in node order, with its real direction.
 func (g *Graph) ForEachEdge(fn func(source, target uint32, rel Relation)) {
 	for i := range g.nodes {
-		for _, h := range g.neighbors(uint32(i)) {
-			if h.out {
-				fn(uint32(i), h.to, h.rel)
+		for _, h := range g.Neighbors(uint32(i)) {
+			if h.Out {
+				fn(uint32(i), h.To, h.Rel)
 			}
 		}
 	}
@@ -217,4 +217,20 @@ func (g *Graph) ForEachEdge(fn func(source, target uint32, rel Relation)) {
 // Degree is how many edges touch the node, in either direction.
 func (g *Graph) Degree(idx uint32) int { return int(g.offsets[idx+1] - g.offsets[idx]) }
 
-func (g *Graph) neighbors(idx uint32) []half { return g.adj[g.offsets[idx]:g.offsets[idx+1]] }
+// Neighbors lists the edges at idx, curated relations first. The caller must not modify it.
+func (g *Graph) Neighbors(idx uint32) []Neighbor { return g.adj[g.offsets[idx]:g.offsets[idx+1]] }
+
+// String names the type the way the API and the UI do.
+func (t NodeType) String() string {
+	switch t {
+	case Person:
+		return "person"
+	case Discovery:
+		return "discovery"
+	case Astronomical:
+		return "astronomical"
+	case Field:
+		return "field"
+	}
+	return "unknown"
+}
