@@ -205,8 +205,8 @@ func checkPath(t *testing.T, g *Graph, p Path, from, to uint32) {
 	}
 	for i, h := range p.Hops {
 		found := false
-		for _, e := range g.neighbors(p.Nodes[i]) {
-			if e.to == p.Nodes[i+1] && e.rel == h.Relation && e.out == h.Out {
+		for _, e := range g.Neighbors(p.Nodes[i]) {
+			if e.To == p.Nodes[i+1] && e.Rel == h.Relation && e.Out == h.Out {
 				found = true
 			}
 		}
