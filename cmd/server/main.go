@@ -42,9 +42,10 @@ func run(log *slog.Logger, file, addr, origin string) error {
 	}
 	log.Info("graph loaded", "version", meta.Version, "nodes", g.NodeCount(), "edges", g.EdgeCount(), "took", time.Since(began).String())
 
+	app := api.New(g, meta, log, origin)
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           api.Middleware(log, origin, api.New(g, meta, log).Handler()),
+		Handler:           api.Middleware(log, origin, app.Handler()),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		IdleTimeout:       60 * time.Second,
@@ -61,6 +62,7 @@ func run(log *slog.Logger, file, addr, origin string) error {
 	case <-ctx.Done():
 	}
 	log.Info("shutting down")
+	app.Shutdown()
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if err := srv.Shutdown(shutdownCtx); err != nil && !errors.Is(err, http.ErrServerClosed) {
