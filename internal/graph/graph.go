@@ -203,6 +203,17 @@ func (g *Graph) Index(id string) (uint32, bool) {
 	return idx, ok
 }
 
+// ForEachEdge calls fn once per stored edge, in node order, with its real direction.
+func (g *Graph) ForEachEdge(fn func(source, target uint32, rel Relation)) {
+	for i := range g.nodes {
+		for _, h := range g.neighbors(uint32(i)) {
+			if h.out {
+				fn(uint32(i), h.to, h.rel)
+			}
+		}
+	}
+}
+
 // Degree is how many edges touch the node, in either direction.
 func (g *Graph) Degree(idx uint32) int { return int(g.offsets[idx+1] - g.offsets[idx]) }
 
