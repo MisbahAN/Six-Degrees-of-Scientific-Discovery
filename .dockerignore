@@ -1,0 +1,9 @@
+.git
+.github
+.claude
+data/cache
+data/*.log
+web/node_modules
+web/dist
+docs
+bench
