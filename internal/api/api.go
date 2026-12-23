@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"regexp"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/MisbahAN/Six-Degrees-of-Scientific-Discovery/internal/graph"
@@ -24,12 +25,40 @@ type Server struct {
 	meta        snapshot.Meta
 	log         *slog.Logger
 	pathTimeout time.Duration
+	allowOrigin string
+	slots       chan struct{} // one per search running right now
+	done        chan struct{} // closed when the server is shutting down
+	closeOnce   sync.Once
 }
 
 // New prepares a Server. The search index is built here, once.
-func New(g *graph.Graph, meta snapshot.Meta, log *slog.Logger) *Server {
-	return &Server{g: g, index: search.New(g), meta: meta, log: log, pathTimeout: 5 * time.Second}
+func New(g *graph.Graph, meta snapshot.Meta, log *slog.Logger, allowOrigin string) *Server {
+	return &Server{
+		g: g, index: search.New(g), meta: meta, log: log, allowOrigin: allowOrigin,
+		pathTimeout: 5 * time.Second,
+		slots:       make(chan struct{}, maxSearches),
+		done:        make(chan struct{}),
+	}
 }
+
+// maxSearches bounds how many searches run at once, so a crowd cannot starve the CPU.
+const maxSearches = 256
+
+// Shutdown tells open WebSockets to close. Call it before http.Server.Shutdown,
+// which does not wait for hijacked connections.
+func (s *Server) Shutdown() { s.closeOnce.Do(func() { close(s.done) }) }
+
+// acquire takes a search slot, or reports that the server is busy.
+func (s *Server) acquire() bool {
+	select {
+	case s.slots <- struct{}{}:
+		return true
+	default:
+		return false
+	}
+}
+
+func (s *Server) release() { <-s.slots }
 
 // Handler returns all routes.
 func (s *Server) Handler() http.Handler {
@@ -45,6 +74,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/node/{id}", s.handleNode)
 	mux.HandleFunc("GET /api/path", s.handlePath)
 	mux.HandleFunc("GET /api/surprise", s.handleSurprise)
+	mux.HandleFunc("GET /api/ws", s.handleWS)
 	return mux
 }
 
@@ -141,6 +171,11 @@ func (s *Server) handlePath(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if !s.acquire() {
+		writeError(w, http.StatusServiceUnavailable, "busy, try again in a moment")
+		return
+	}
+	defer s.release()
 	ctx, cancel := context.WithTimeout(r.Context(), s.pathTimeout)
 	defer cancel()
 	began := time.Now()

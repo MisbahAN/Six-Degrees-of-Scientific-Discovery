@@ -29,7 +29,7 @@ func testServer(t *testing.T) *httptest.Server {
 		}
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	srv := httptest.NewServer(New(b.Build(), snapshot.Meta{Version: "test"}, log).Handler())
+	srv := httptest.NewServer(New(b.Build(), snapshot.Meta{Version: "test"}, log, "http://localhost:5173").Handler())
 	t.Cleanup(srv.Close)
 	return srv
 }
