@@ -131,16 +131,14 @@ export class Scene {
     const ys = spots.map((p) => p.y);
     const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
     const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800;
-    void this.sigma
-      .getCamera()
-      .animate(
-        {
-          x: (Math.min(...xs) + Math.max(...xs)) / 2,
-          y: (Math.min(...ys) + Math.max(...ys)) / 2,
-          ratio: Math.min(1, Math.max(0.1, span * 1.8)),
-        },
-        { duration },
-      );
+    void this.sigma.getCamera().animate(
+      {
+        x: (Math.min(...xs) + Math.max(...xs)) / 2,
+        y: (Math.min(...ys) + Math.max(...ys)) / 2,
+        ratio: Math.min(1, Math.max(0.1, span * 1.8)),
+      },
+      { duration },
+    );
   }
 
   /** Removes every node a search added and returns the map to its resting state. */
