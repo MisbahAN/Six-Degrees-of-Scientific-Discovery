@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ApiNode } from "./api";
 import { GraphCanvas } from "./GraphCanvas";
+import { HowItWorks } from "./HowItWorks";
 import { NodeDetails } from "./NodeDetails";
 import { PathPanel } from "./PathPanel";
 import { SearchBar } from "./SearchBar";
@@ -9,6 +10,16 @@ import { pairToSearch, parsePair } from "./urlState";
 import { useSearch } from "./useSearch";
 
 export function App() {
+  const [page, setPage] = useState(location.hash);
+  useEffect(() => {
+    const onHash = () => setPage(location.hash);
+    addEventListener("hashchange", onHash);
+    return () => removeEventListener("hashchange", onHash);
+  }, []);
+  return page === "#how-it-works" ? <HowItWorks /> : <Explorer />;
+}
+
+function Explorer() {
   const [scene, setScene] = useState<Scene | null>(null);
   const { state, run, reset } = useSearch(scene);
   const [selected, setSelected] = useState<ApiNode | null>(null);
@@ -42,6 +53,7 @@ export function App() {
       <GraphCanvas onScene={setScene} />
       <header className="top">
         <b>Six Degrees of Science</b>
+        <a href="#how-it-works">How it works</a>
       </header>
       <SearchBar busy={state.phase === "searching"} initial={initial} onTrace={trace} />
       <PathPanel
