@@ -193,7 +193,6 @@ export class Scene {
     }
     if (id === this.ends?.from || id === this.ends?.to)
       return { ...a, color: c.endpoint, size: 10, forceLabel: true, zIndex: 3 };
-    return { ...a, color: sideColor, forceLabel: true, zIndex: 3 };
     if (a.kind === "explored") return { ...a, color: sideColor, size: Math.max(a.size, 3.5), zIndex: 2 };
     return { ...a, color: c.node, zIndex: 1 };
   }
