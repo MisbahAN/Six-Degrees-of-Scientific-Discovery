@@ -18,18 +18,21 @@ import (
 
 func main() {
 	file := flag.String("snapshot", "data/graph/graph.jsonl.gz", "graph snapshot written by cmd/build")
-	addr := flag.String("addr", ":8080", "address to listen on")
-	origin := flag.String("allow-origin", "http://localhost:5173", "browser origin allowed to call the API")
+	addr := flag.String("addr", ":"+envOr("PORT", "8080"), "address to listen on (Cloud Run sets PORT)")
+	origin := flag.String("allow-origin", envOr("ALLOW_ORIGIN", "http://localhost:5173"), "browser origin allowed to call the API")
+	rate := flag.Float64("rate", 20, "requests a second allowed per client")
+	burst := flag.Int("burst", 40, "requests a client may send at once")
+	behindProxy := flag.Bool("behind-proxy", os.Getenv("BEHIND_PROXY") == "1", "take the client address from X-Forwarded-For")
 	flag.Parse()
 
 	log := slog.New(slog.NewJSONHandler(os.Stderr, nil))
-	if err := run(log, *file, *addr, *origin); err != nil {
+	if err := run(log, *file, *addr, *origin, api.NewLimiter(*rate, *burst, *behindProxy)); err != nil {
 		log.Error("server failed", "err", err)
 		os.Exit(1)
 	}
 }
 
-func run(log *slog.Logger, file, addr, origin string) error {
+func run(log *slog.Logger, file, addr, origin string, limiter *api.Limiter) error {
 	began := time.Now()
 	f, err := os.Open(file)
 	if err != nil {
@@ -45,10 +48,11 @@ func run(log *slog.Logger, file, addr, origin string) error {
 	app := api.New(g, meta, log, origin)
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           api.Middleware(log, origin, app.Handler()),
+		Handler:           api.Middleware(log, origin, limiter.Limit(app.Handler())),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    16 << 10,
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -69,4 +73,11 @@ func run(log *slog.Logger, file, addr, origin string) error {
 		return err
 	}
 	return nil
+}
+
+func envOr(name, fallback string) string {
+	if v := os.Getenv(name); v != "" {
+		return v
+	}
+	return fallback
 }
