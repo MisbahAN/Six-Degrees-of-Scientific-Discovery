@@ -1,0 +1,181 @@
+package graph
+
+import (
+	"context"
+	"errors"
+)
+
+// ErrNoPath means the two nodes are not connected.
+var ErrNoPath = errors.New("no path")
+
+// Hop is one step of a path, read from the earlier node to the later one.
+// Out is true when the stored edge points the way the path walks.
+type Hop struct {
+	Relation Relation
+	Out      bool
+}
+
+// Path is the nodes of a shortest path with the hop between each pair.
+type Path struct {
+	Nodes []uint32
+	Hops  []Hop
+}
+
+// Level reports the nodes one search side reached in one round.
+// Parents[i] is the node that Reached[i] was found from.
+type Level struct {
+	FromStart bool
+	Depth     int
+	Reached   []uint32
+	Parents   []uint32
+}
+
+// Result is a path plus how much work finding it took.
+type Result struct {
+	Path    Path
+	Visited int
+}
+
+const unseen = -1
+
+// ShortestPath finds a shortest path with a search from both ends. It expands
+// the side with the smaller frontier one whole level at a time and calls
+// onLevel (if not nil) after each level. It checks ctx between levels and
+// every few thousand nodes.
+func (g *Graph) ShortestPath(ctx context.Context, from, to uint32, onLevel func(Level)) (Result, error) {
+	if from == to {
+		return Result{Path: Path{Nodes: []uint32{from}}, Visited: 1}, nil
+	}
+	n := len(g.nodes)
+	dist := [2][]int32{make([]int32, n), make([]int32, n)}
+	step := [2][]step{make([]step, n), make([]step, n)} // how each node was reached
+	for side := range dist {
+		for i := range dist[side] {
+			dist[side][i] = unseen
+		}
+	}
+	dist[0][from], dist[1][to] = 0, 0
+	frontier := [2][]uint32{{from}, {to}}
+	visited := 2
+
+	for len(frontier[0]) > 0 && len(frontier[1]) > 0 {
+		side := 0
+		if len(frontier[1]) < len(frontier[0]) {
+			side = 1
+		}
+		other := 1 - side
+		depth := int(dist[side][frontier[side][0]]) + 1
+		var next, parents, meets []uint32
+		for i, u := range frontier[side] {
+			if i%4096 == 0 && ctx.Err() != nil {
+				return Result{}, ctx.Err()
+			}
+			for _, h := range g.neighbors(u) {
+				if dist[side][h.to] != unseen {
+					continue
+				}
+				dist[side][h.to] = int32(depth)
+				step[side][h.to] = stepOf(u, h)
+				next = append(next, h.to)
+				parents = append(parents, u)
+				if dist[other][h.to] != unseen {
+					meets = append(meets, h.to)
+				}
+			}
+		}
+		visited += len(next)
+		frontier[side] = next
+		if onLevel != nil {
+			onLevel(Level{FromStart: side == 0, Depth: depth, Reached: next, Parents: parents})
+		}
+		if len(meets) > 0 {
+			best := meets[0]
+			for _, m := range meets[1:] {
+				if dist[0][m]+dist[1][m] < dist[0][best]+dist[1][best] {
+					best = m
+				}
+			}
+			return Result{Path: g.assemble(best, from, to, step), Visited: visited}, nil
+		}
+	}
+	return Result{}, ErrNoPath
+}
+
+// step remembers the neighbour a node was reached from and the edge between
+// them, seen from the neighbour.
+type step struct {
+	parent uint32
+	half   half
+}
+
+func stepOf(parent uint32, h half) step { return step{parent, h} }
+
+func (g *Graph) assemble(meet, from, to uint32, steps [2][]step) Path {
+	var head []uint32
+	var headHops []Hop
+	for v := meet; v != from; {
+		s := steps[0][v]
+		head = append(head, v)
+		headHops = append(headHops, Hop{s.half.rel, s.half.out})
+		v = s.parent
+	}
+	nodes := []uint32{from}
+	var hops []Hop
+	for i := len(head) - 1; i >= 0; i-- {
+		nodes = append(nodes, head[i])
+		hops = append(hops, headHops[i])
+	}
+	for v := meet; v != to; {
+		s := steps[1][v]
+		nodes = append(nodes, s.parent)
+		// The backward search stored the edge from the parent's side;
+		// walking forward we cross it from the other end.
+		hops = append(hops, Hop{s.half.rel, !s.half.out})
+		v = s.parent
+	}
+	return Path{Nodes: nodes, Hops: hops}
+}
+
+// ShortestPathPlain is the baseline: a one-sided breadth-first search that
+// tracks visited nodes in a map, as a first implementation would. It exists
+// to test and benchmark ShortestPath against.
+func (g *Graph) ShortestPathPlain(from, to uint32) (Result, error) {
+	if from == to {
+		return Result{Path: Path{Nodes: []uint32{from}}, Visited: 1}, nil
+	}
+	parent := map[uint32]step{from: {parent: from}}
+	queue := []uint32{from}
+	for len(queue) > 0 {
+		u := queue[0]
+		queue = queue[1:]
+		for _, h := range g.neighbors(u) {
+			if _, seen := parent[h.to]; seen {
+				continue
+			}
+			parent[h.to] = stepOf(u, h)
+			if h.to == to {
+				return Result{Path: g.walkBack(parent, from, to), Visited: len(parent)}, nil
+			}
+			queue = append(queue, h.to)
+		}
+	}
+	return Result{}, ErrNoPath
+}
+
+func (g *Graph) walkBack(parent map[uint32]step, from, to uint32) Path {
+	var nodes []uint32
+	var hops []Hop
+	for v := to; v != from; v = parent[v].parent {
+		s := parent[v]
+		nodes = append(nodes, v)
+		hops = append(hops, Hop{s.half.rel, s.half.out})
+	}
+	nodes = append(nodes, from)
+	for i, j := 0, len(nodes)-1; i < j; i, j = i+1, j-1 {
+		nodes[i], nodes[j] = nodes[j], nodes[i]
+	}
+	for i, j := 0, len(hops)-1; i < j; i, j = i+1, j-1 {
+		hops[i], hops[j] = hops[j], hops[i]
+	}
+	return Path{Nodes: nodes, Hops: hops}
+}
