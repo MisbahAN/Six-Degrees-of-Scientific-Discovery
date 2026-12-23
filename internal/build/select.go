@@ -1,6 +1,14 @@
 package build
 
-import "github.com/MisbahAN/Six-Degrees-of-Scientific-Discovery/internal/graph"
+import (
+	"regexp"
+
+	"github.com/MisbahAN/Six-Degrees-of-Scientific-Discovery/internal/graph"
+)
+
+// itemID matches Wikidata items. "Unknown value" statements come back as blank-node
+// URIs instead, and would break a later query if they were kept.
+var itemID = regexp.MustCompile(`^Q[1-9][0-9]*$`)
 
 // RawEdge is one fetched pair, still by Wikidata id.
 type RawEdge struct {
@@ -15,6 +23,13 @@ type RawEdge struct {
 // Duplicates and self edges are dropped.
 func SelectEdges(raw []RawEdge) (edges []RawEdge, ids map[string]bool) {
 	ids = map[string]bool{}
+	valid := raw[:0:0]
+	for _, e := range raw {
+		if itemID.MatchString(e.Source) && itemID.MatchString(e.Target) {
+			valid = append(valid, e)
+		}
+	}
+	raw = valid
 	for _, e := range raw {
 		if e.Core {
 			ids[e.Source], ids[e.Target] = true, true

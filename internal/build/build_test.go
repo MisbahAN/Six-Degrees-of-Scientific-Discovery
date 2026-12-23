@@ -18,10 +18,11 @@ func TestSelectEdgesKeepsOnlyChosenNodes(t *testing.T) {
 	raw := []RawEdge{
 		{"Q1", "Q2", graph.Discoverer, true},
 		{"Q2", "Q3", graph.DoctoralAdvisor, true},
-		{"Q1", "Q3", graph.InfluencedBy, false}, // both ends chosen: kept
-		{"Q1", "Q9", graph.SubclassOf, false},   // Q9 is not chosen: dropped
-		{"Q1", "Q2", graph.Discoverer, true},    // duplicate
-		{"Q4", "Q4", graph.Discoverer, true},    // self edge
+		{"Q1", "Q3", graph.InfluencedBy, false},                                         // both ends chosen: kept
+		{"Q1", "Q9", graph.SubclassOf, false},                                           // Q9 is not chosen: dropped
+		{"Q1", "Q2", graph.Discoverer, true},                                            // duplicate
+		{"Q4", "Q4", graph.Discoverer, true},                                            // self edge
+		{"Q1", "http://www.wikidata.org/.well-known/genid/abc", graph.Discoverer, true}, // unknown value
 	}
 	edges, ids := SelectEdges(raw)
 	if len(edges) != 3 {
