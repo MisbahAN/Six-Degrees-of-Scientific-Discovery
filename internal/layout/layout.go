@@ -5,6 +5,7 @@ package layout
 import (
 	"math"
 	"math/rand/v2"
+	"slices"
 	"sort"
 
 	"github.com/MisbahAN/Six-Degrees-of-Scientific-Discovery/internal/graph"
@@ -41,11 +42,24 @@ func Constellation(g *graph.Graph, hubs, perHub, iterations int) Map {
 		}
 	}
 	xs, ys := simulate(len(chosen), edges, iterations)
-	points := make([]Point, len(chosen))
+	// Strays beyond the percentile range belong to far-off islands; they would only stretch the map.
+	var points []Point
+	oldToNew := make(map[int]int, len(chosen))
 	for i, n := range chosen {
-		points[i] = Point{Node: n, X: xs[i], Y: ys[i]}
+		if math.Abs(float64(xs[i])) <= 1 && math.Abs(float64(ys[i])) <= 1 {
+			oldToNew[i] = len(points)
+			points = append(points, Point{Node: n, X: xs[i], Y: ys[i]})
+		}
 	}
-	return Map{Points: points, Edges: edges}
+	kept := edges[:0]
+	for _, e := range edges {
+		a, okA := oldToNew[e[0]]
+		b, okB := oldToNew[e[1]]
+		if okA && okB {
+			kept = append(kept, [2]int{a, b})
+		}
+	}
+	return Map{Points: points, Edges: kept}
 }
 
 func pickNodes(g *graph.Graph, hubs, perHub int) []uint32 {
@@ -92,6 +106,9 @@ func pickNodes(g *graph.Graph, hubs, perHub int) []uint32 {
 	return chosen
 }
 
+// gravity pulls every node gently to the middle so lightly linked nodes do not drift out as spikes.
+const gravity = 14.0
+
 // simulate is Fruchterman-Reingold: every pair pushes apart, every edge pulls
 // together, and the step shrinks as it settles.
 // shortcut: all pairs are compared, which is fine up to a few thousand nodes.
@@ -120,6 +137,10 @@ func simulate(n int, edges [][2]int, iterations int) (xs, ys []float32) {
 			pull := d / k
 			dx[e[0]], dy[e[0]], dx[e[1]], dy[e[1]] = dx[e[0]]-ddx*pull, dy[e[0]]-ddy*pull, dx[e[1]]+ddx*pull, dy[e[1]]+ddy*pull
 		}
+		for i := range n {
+			dx[i] -= x[i] * k * gravity
+			dy[i] -= y[i] * k * gravity
+		}
 		temp := 0.1 * (1 - float64(it)/float64(iterations))
 		for i := range n {
 			d := math.Sqrt(dx[i]*dx[i]+dy[i]*dy[i]) + 1e-9
@@ -131,14 +152,17 @@ func simulate(n int, edges [][2]int, iterations int) (xs, ys []float32) {
 	return normalize(x), normalize(y)
 }
 
-// normalize scales values into [-1, 1] around their middle.
+// normalize scales values so the 1st to 99th percentile spans [-1, 1]. A few
+// strays land outside that range, so they do not squash the rest.
 func normalize(v []float64) []float32 {
-	lo, hi := math.Inf(1), math.Inf(-1)
-	for _, f := range v {
-		lo, hi = math.Min(lo, f), math.Max(hi, f)
+	if len(v) == 0 {
+		return nil
 	}
-	out := make([]float32, len(v))
+	sorted := slices.Clone(v)
+	slices.Sort(sorted)
+	lo, hi := sorted[len(sorted)/100], sorted[len(sorted)-1-len(sorted)/100]
 	span := math.Max(hi-lo, 1e-9)
+	out := make([]float32, len(v))
 	for i, f := range v {
 		out[i] = float32((f-lo)/span*2 - 1)
 	}
