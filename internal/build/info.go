@@ -40,16 +40,46 @@ func infoQuery(ids []string) string {
 }`
 }
 
-// FetchInfo looks up every id in batches, with workers running at once.
+// labelQuery is the fallback for items with the same name in every language:
+// Wikidata stores their name under the "mul" tag, not "en".
+func labelQuery(ids []string) string {
+	var values strings.Builder
+	for _, id := range ids {
+		values.WriteString(" wd:" + id)
+	}
+	return `SELECT ?x ?label WHERE {
+  VALUES ?x {` + values.String() + ` }
+  ?x rdfs:label ?label FILTER(LANG(?label) = "mul")
+}`
+}
+
+// FetchInfo looks up every id in batches, with workers running at once. Ids that
+// come back without an English label get a second lookup for a "mul" label.
 func FetchInfo(ctx context.Context, client *wikidata.Client, ids []string, batchSize, workers int) (map[string]Info, error) {
+	idToInfo := make(map[string]Info, len(ids))
+	if err := fetchBatches(ctx, client, ids, batchSize, workers, infoQuery, idToInfo); err != nil {
+		return nil, err
+	}
+	var unlabeled []string
+	for _, id := range ids {
+		if idToInfo[id].Label == "" {
+			unlabeled = append(unlabeled, id)
+		}
+	}
+	if err := fetchBatches(ctx, client, unlabeled, batchSize, workers, labelQuery, idToInfo); err != nil {
+		return nil, err
+	}
+	return idToInfo, nil
+}
+
+func fetchBatches(ctx context.Context, client *wikidata.Client, ids []string, batchSize, workers int, query func([]string) string, idToInfo map[string]Info) error {
 	var batches [][]string
 	for start := 0; start < len(ids); start += batchSize {
 		batches = append(batches, ids[start:min(start+batchSize, len(ids))])
 	}
-	idToInfo := make(map[string]Info, len(ids))
 	var mu sync.Mutex
-	err := wikidata.Each(ctx, workers, batches, func(ctx context.Context, batch []string) error {
-		rows, err := client.Query(ctx, infoQuery(batch))
+	return wikidata.Each(ctx, workers, batches, func(ctx context.Context, batch []string) error {
+		rows, err := client.Query(ctx, query(batch))
 		if err != nil {
 			return fmt.Errorf("info batch starting %s: %w", batch[0], err)
 		}
@@ -63,7 +93,6 @@ func FetchInfo(ctx context.Context, client *wikidata.Client, ids []string, batch
 		}
 		return nil
 	})
-	return idToInfo, err
 }
 
 // mergeRow folds one row into info. A node can come back on several rows when

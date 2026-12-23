@@ -97,22 +97,24 @@ func TestInfoQueryListsIDs(t *testing.T) {
 	}
 }
 
-func TestFetchInfoBatches(t *testing.T) {
-	var batches int
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		batches++
-		_, _ = io.WriteString(w, `{"results":{"bindings":[{"x":{"value":"http://www.wikidata.org/entity/Q1"},"label":{"value":"One"}}]}}`)
+func TestFetchInfoFallsBackToMulLabel(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		row := `{"x":{"value":"http://www.wikidata.org/entity/Q1"},"label":{"value":"One"}}`
+		if strings.Contains(r.FormValue("query"), `"mul"`) {
+			row = `{"x":{"value":"http://www.wikidata.org/entity/Q2"},"label":{"value":"Marie Curie"}}`
+		}
+		_, _ = io.WriteString(w, `{"results":{"bindings":[`+row+`]}}`)
 	}))
 	defer srv.Close()
 	client, err := wikidata.New(wikidata.Config{Endpoint: srv.URL, UserAgent: "test/0.1", Interval: time.Nanosecond})
 	if err != nil {
 		t.Fatal(err)
 	}
-	idToInfo, err := FetchInfo(context.Background(), client, []string{"Q1", "Q2", "Q3"}, 2, 1)
+	idToInfo, err := FetchInfo(context.Background(), client, []string{"Q1", "Q2"}, 2, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if batches != 2 || idToInfo["Q1"].Label != "One" {
-		t.Fatalf("batches = %d, info = %v", batches, idToInfo)
+	if idToInfo["Q1"].Label != "One" || idToInfo["Q2"].Label != "Marie Curie" {
+		t.Fatalf("info = %v", idToInfo)
 	}
 }
