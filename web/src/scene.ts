@@ -61,6 +61,7 @@ export class Scene {
     }
     this.sigma = new Sigma(this.graph, container, {
       renderEdgeLabels: false,
+      zIndex: true,
       labelRenderedSizeThreshold: 0,
       labelColor: { color: this.colors.text },
       labelFont: "Geist Variable, system-ui, sans-serif",
