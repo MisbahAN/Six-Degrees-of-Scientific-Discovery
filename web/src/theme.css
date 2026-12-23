@@ -11,7 +11,7 @@
   --path: #5fd4e8;
   --path-ink: #05222a;
   --endpoint: #ffc15a;
-  --edge: rgba(122, 142, 196, 0.16);
+  --edge: #1f2740;
   --node: #3a4870;
   --font: "Geist Variable", system-ui, sans-serif;
   --mono: "Geist Mono Variable", ui-monospace, monospace;
@@ -30,7 +30,7 @@
     --path: #0b7f95;
     --path-ink: #ffffff;
     --endpoint: #c47a00;
-    --edge: rgba(60, 80, 140, 0.18);
+    --edge: #d4d9e7;
     --node: #9aa6c4;
   }
 }
@@ -113,4 +113,129 @@ input {
   text-align: center;
   font: 12px var(--mono);
   color: var(--text-faint);
+}
+
+.bar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto auto;
+  align-items: center;
+  gap: 6px;
+  max-width: 920px;
+  margin: 8px auto 0;
+  padding: 8px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.field {
+  position: relative;
+  padding: 8px 14px;
+}
+
+.field label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 3px;
+}
+
+.field input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 17px;
+}
+
+.field input:focus-visible {
+  outline: none;
+}
+
+.field:focus-within {
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px var(--path);
+}
+
+.arrow {
+  color: var(--path);
+}
+
+.options {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px #0006;
+}
+
+.options [role="option"] {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.options [role="option"][aria-selected="true"] {
+  background: color-mix(in srgb, var(--path) 16%, transparent);
+}
+
+.options small {
+  color: var(--text-faint);
+  font: 12px var(--mono);
+  text-transform: capitalize;
+}
+
+.cta,
+.ghost {
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cta {
+  background: var(--path);
+  color: var(--path-ink);
+}
+
+.ghost {
+  background: none;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.cta:disabled,
+.ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+  .top {
+    padding: 18px 20px 8px;
+  }
+
+  .bar {
+    grid-template-columns: 1fr;
+    margin: 0 14px;
+  }
+
+  .arrow {
+    display: none;
+  }
 }
