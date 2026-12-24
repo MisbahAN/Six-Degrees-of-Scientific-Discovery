@@ -39,7 +39,6 @@ func main() {
 	flag.Parse()
 
 	ctx, stop := context.WithTimeout(context.Background(), *duration)
-	defer stop()
 	var (
 		mu      sync.Mutex
 		samples []sample
@@ -65,6 +64,7 @@ func main() {
 		}()
 	}
 	wg.Wait()
+	stop()
 
 	var good []time.Duration
 	for _, s := range samples {
