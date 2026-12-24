@@ -15,4 +15,4 @@ Pick two scientific ideas, discoveries or scientists and see the shortest chain 
 - The repo stays private until Misbah says to launch.
 
 ## Commands
-- Check everything: `make check`
+- Check everything (Go and web): `make check`. Run `make hooks` once per clone so it runs before every push.
