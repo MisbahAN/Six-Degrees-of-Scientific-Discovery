@@ -182,7 +182,7 @@ func (s *Server) handlePath(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), s.pathTimeout)
 	defer cancel()
 	began := time.Now()
-	res, err := s.g.ShortestPath(ctx, from, to, nil)
+	res, err := s.g.ShortestPathAvoidingHubs(ctx, from, to, nil)
 	body := map[string]any{"from": s.node(from), "to": s.node(to)}
 	switch {
 	case errors.Is(err, graph.ErrNoPath):

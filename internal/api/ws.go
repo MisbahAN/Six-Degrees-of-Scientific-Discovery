@@ -163,7 +163,7 @@ func (s *Server) runSearch(ctx context.Context, conn *websocket.Conn, req search
 		return
 	}
 	failed := false
-	res, err := s.g.ShortestPath(ctx, from, to, func(l graph.Level) {
+	res, err := s.g.ShortestPathAvoidingHubs(ctx, from, to, func(l graph.Level) {
 		if failed {
 			return
 		}
