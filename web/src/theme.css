@@ -536,3 +536,26 @@ input {
 .stats th:last-child {
   text-align: right;
 }
+
+.examples {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 14px 8px;
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+.examples button {
+  padding: 3px 10px;
+  color: var(--text-dim);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  cursor: pointer;
+}
+
+.examples button:disabled {
+  opacity: 0.45;
+}

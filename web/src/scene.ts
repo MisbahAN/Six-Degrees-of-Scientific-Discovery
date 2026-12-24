@@ -136,7 +136,7 @@ export class Scene {
       {
         x: (Math.min(...xs) + Math.max(...xs)) / 2,
         y: (Math.min(...ys) + Math.max(...ys)) / 2,
-        ratio: Math.min(1, Math.max(0.1, span * 1.8)),
+        ratio: Math.min(1, Math.max(0.1, span * 2.8)),
       },
       { duration },
     );
