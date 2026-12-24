@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"testing"
 )
 
@@ -213,5 +214,30 @@ func checkPath(t *testing.T, g *Graph, p Path, from, to uint32) {
 		if !found {
 			t.Fatalf("hop %d (%d -> %d, %+v) is not an edge", i, p.Nodes[i], p.Nodes[i+1], h)
 		}
+	}
+}
+
+func TestAvoidsHubWhenOneHopLonger(t *testing.T) {
+	b := NewBuilder()
+	for _, id := range []string{"A", "B", "H", "X", "Y"} {
+		b.AddNode(Node{ID: id, Type: Person})
+	}
+	for _, e := range [][2]string{{"A", "H"}, {"H", "B"}, {"A", "X"}, {"X", "Y"}, {"Y", "B"}} {
+		if err := b.AddEdge(e[0], e[1], InfluencedBy); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i := range hubDegree {
+		id := fmt.Sprintf("Z%d", i)
+		b.AddNode(Node{ID: id, Type: Person})
+		if err := b.AddEdge("H", id, InfluencedBy); err != nil {
+			t.Fatal(err)
+		}
+	}
+	g := b.Build()
+	a, bb, h := mustIndex(t, g, "A"), mustIndex(t, g, "B"), mustIndex(t, g, "H")
+	res, err := g.ShortestPathAvoidingHubs(context.Background(), a, bb, nil)
+	if err != nil || len(res.Path.Hops) != 3 || slices.Contains(res.Path.Nodes, h) {
+		t.Fatalf("got %+v, %v", res.Path, err)
 	}
 }

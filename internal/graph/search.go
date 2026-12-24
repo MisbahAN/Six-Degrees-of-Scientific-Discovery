@@ -43,6 +43,31 @@ const unseen = -1
 // onLevel (if not nil) after each level. It checks ctx between levels and
 // every few thousand nodes.
 func (g *Graph) ShortestPath(ctx context.Context, from, to uint32, onLevel func(Level)) (Result, error) {
+	return g.search(ctx, from, to, onLevel, nil)
+}
+
+// hubDegree is the link count above which a node counts as a hub.
+const hubDegree = 1000
+
+// ShortestPathAvoidingHubs prefers a path that does not pass through hubs
+// like "physics", which connect almost everything and tell little. It uses
+// such a path when it is at most one hop longer than the true shortest one;
+// otherwise it returns the shortest path.
+func (g *Graph) ShortestPathAvoidingHubs(ctx context.Context, from, to uint32, onLevel func(Level)) (Result, error) {
+	plain, err := g.search(ctx, from, to, nil, nil)
+	if err != nil {
+		return g.search(ctx, from, to, onLevel, nil) // no path: still stream the levels
+	}
+	isHub := func(v uint32) bool { return g.Degree(v) > hubDegree }
+	if calm, err := g.search(ctx, from, to, nil, isHub); err == nil && len(calm.Path.Hops) <= len(plain.Path.Hops)+1 {
+		return g.search(ctx, from, to, onLevel, isHub)
+	}
+	return g.search(ctx, from, to, onLevel, nil)
+}
+
+// search is ShortestPath that never walks through nodes for which blocked is
+// true (the two ends are always allowed).
+func (g *Graph) search(ctx context.Context, from, to uint32, onLevel func(Level), blocked func(uint32) bool) (Result, error) {
 	if from == to {
 		return Result{Path: Path{Nodes: []uint32{from}}, Visited: 1}, nil
 	}
@@ -71,7 +96,7 @@ func (g *Graph) ShortestPath(ctx context.Context, from, to uint32, onLevel func(
 				return Result{}, ctx.Err()
 			}
 			for _, h := range g.Neighbors(u) {
-				if dist[side][h.To] != unseen {
+				if dist[side][h.To] != unseen || (blocked != nil && h.To != from && h.To != to && blocked(h.To)) {
 					continue
 				}
 				dist[side][h.To] = int32(depth)

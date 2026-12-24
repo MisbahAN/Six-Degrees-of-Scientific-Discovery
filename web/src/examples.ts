@@ -18,6 +18,6 @@ const field = (id: string, label: string): ApiNode => ({
 export const examples: { from: ApiNode; to: ApiNode }[] = [
   { from: person("Q937", "Albert Einstein"), to: person("Q7251", "Alan Turing") },
   { from: person("Q937", "Albert Einstein"), to: field("Q1063", "evolution") },
-  { from: person("Q7186", "Marie Curie"), to: person("Q7259", "Ada Lovelace") },
+  { from: person("Q7186", "Marie Curie"), to: person("Q1035", "Charles Darwin") },
   { from: person("Q7186", "Marie Curie"), to: field("Q17995793", "quantum computing") },
 ];
