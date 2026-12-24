@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { type ApiNode, getSurprise } from "./api";
+import { examples } from "./examples";
 import { NodeSearch } from "./NodeSearch";
 
 interface Props {
@@ -47,6 +48,23 @@ export function SearchBar({ busy, initial, onTrace }: Props) {
       <button type="button" className="ghost" onClick={surprise} disabled={busy}>
         Surprise me
       </button>
+      <div className="examples">
+        <span>Try</span>
+        {examples.map((pair) => (
+          <button
+            key={pair.from.id + pair.to.id}
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setFrom(pair.from);
+              setTo(pair.to);
+              onTrace(pair.from, pair.to);
+            }}
+          >
+            {pair.from.label} → {pair.to.label}
+          </button>
+        ))}
+      </div>
     </form>
   );
 }
