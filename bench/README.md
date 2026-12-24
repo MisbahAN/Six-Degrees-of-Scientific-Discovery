@@ -22,3 +22,12 @@ Two-sided is 93.8% faster by mean and 95.5% faster at the median.
 - Graph: 301,082 nodes, 446,225 links, version `9a0d09d30ced`.
 
 Hardware: Apple M3, 8 cores, 16 GB, macOS, Go 1.27.5.
+
+## Load test (simulated users)
+Run: start the server with raised limits (`-rate 1000000 -burst 1000000`, otherwise the per-client rate limit stops a single-machine test), then `go run ./cmd/loadtest -users 1000 -duration 40s`.
+
+- 1,000 simulated users ramped up over 5 s. Each repeats: fetch a random pair, open a WebSocket, stream the search to its answer, wait 1 to 3 s.
+- 40 s run: 19,199 searches, 0 failed.
+- Time for one whole visit (pair request, socket handshake, search, answer): P50 1.6 ms, P95 27.4 ms, P99 276.5 ms.
+- These are simulated users, not real visitors. Server and load generator shared one machine (Apple M3, 8 cores, 16 GB), so the server had less CPU than it would alone.
+- The server is local; a deployed one adds network time.

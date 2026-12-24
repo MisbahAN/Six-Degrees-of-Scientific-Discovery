@@ -1,0 +1,11 @@
+{
+  "failed": 0,
+  "machine": "Apple M3, 8 cores, 16 GB, macOS, Go go1.27.5; server and load generator on the same machine",
+  "note": "simulated users on one machine, not real visitors",
+  "p50Millis": 1.611,
+  "p95Millis": 27.424,
+  "p99Millis": 276.521,
+  "searches": 19199,
+  "seconds": 42.955472041,
+  "simulatedUsers": 1000
+}
