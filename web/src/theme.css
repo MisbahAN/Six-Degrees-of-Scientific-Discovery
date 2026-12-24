@@ -560,3 +560,15 @@ input {
 .examples button:disabled {
   opacity: 0.45;
 }
+
+@media (max-width: 760px) {
+  .examples {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .examples button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}

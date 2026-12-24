@@ -1,12 +1,5 @@
 # Progress
 
-Read this first in a new session. Newest at the top.
+Done: scope, data pipeline, real graph, search, API, web app (Observatory direction), How it works page, example pairs, benchmark, load test, end-to-end tests, Docker image check, README.
 
-## Now
-- Bootstrap: docs, CI, license.
-
-## Next
-See open GitHub issues, in order.
-
-## Done
-- Phase 0 read of dotfiles, kumo, once. Phase 1 answers locked in `docs/SCOPE.md`.
+Next: monthly graph rebuild action, frame rate and load time measurements, path-quality tie-break, deploy (backend Cloud Run, frontend Vercel) when Misbah says so.
