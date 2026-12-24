@@ -12,3 +12,5 @@ coverage.out
 /bin/
 /data/
 /bench/results/*.tmp
+/web/test-results/
+/web/playwright-report/

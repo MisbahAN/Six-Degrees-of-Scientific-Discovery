@@ -157,6 +157,7 @@ input {
 }
 
 .field:focus-within {
+  z-index: 5; /* keeps the open list above the next field on phones */
   border-radius: 12px;
   box-shadow: inset 0 0 0 2px var(--path);
 }
