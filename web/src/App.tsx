@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import type { ApiNode, FoundPath } from "./api";
 import { Brief } from "./Brief";
 import { Page } from "./Chrome";
+import { Examples } from "./Examples";
 import { HowItWorks } from "./HowItWorks";
 import { NodeDetails } from "./NodeDetails";
 import { PathStory } from "./PathStory";
@@ -92,10 +93,9 @@ function Explorer() {
     <main>
       <section className="hero wrap">
         <h1>How are two scientific ideas connected?</h1>
-        <p className="lede">
-          The shortest chain of real Wikidata relations between any two ideas or scientists.
-        </p>
+        <p className="lede">The shortest chain of real Wikidata relations between two ideas.</p>
         <SearchBar from={boxFrom} to={boxTo} onTrace={trace} />
+        <Examples className="top" onTrace={trace} />
       </section>
       <section className="result wrap" aria-label="Result" data-busy={phase.name === "waking"}>
         <div className="result-head">
@@ -109,7 +109,11 @@ function Explorer() {
           )}
         </div>
         {searching && <Stage from={phase.from} to={phase.to} levels={phase.levels} closing={phase.closing} />}
-        {phase.name === "waking" && !path && <div className="stage waiting" aria-hidden="true" />}
+        {phase.name === "waking" && !path && (
+          <div className="stage waiting">
+            <p>The server sleeps when nobody is using it, so this first search can take up to a minute.</p>
+          </div>
+        )}
         {!searching && path && (
           <PathStory
             key={path.nodes.map((n) => n.id).join()}
@@ -121,6 +125,9 @@ function Explorer() {
           />
         )}
       </section>
+      <div className="wrap">
+        <Examples className="under" onTrace={trace} />
+      </div>
       <Brief />
       {exploring && path && (
         <Suspense fallback={null}>
@@ -161,7 +168,7 @@ function Status(props: {
     case "idle": {
       if (!answer) return "";
       if (!answer.path)
-        return `No chain connects ${answer.from.label} and ${answer.to.label} in the data we hold (${answer.visited.toLocaleString()} ideas checked).`;
+        return `No chain connects ${answer.from.label} and ${answer.to.label} in the data we hold.`;
       const hops = answer.path.hops.length;
       return `${hops} ${hops === 1 ? "hop" : "hops"}, ${answer.visited.toLocaleString()} ideas explored`;
     }

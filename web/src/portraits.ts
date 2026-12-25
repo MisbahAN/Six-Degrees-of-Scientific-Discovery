@@ -99,7 +99,7 @@ export async function loadPortraits(ids: string[]): Promise<Map<string, Portrait
             titles,
             prop: "imageinfo",
             iiprop: "url|extmetadata",
-            iiurlwidth: "240",
+            iiurlwidth: "360",
             iilimit: "1",
           }),
         );

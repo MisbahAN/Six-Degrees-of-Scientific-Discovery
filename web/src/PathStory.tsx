@@ -14,11 +14,12 @@ interface Props {
 // PathStory is the answer: one ordered list, read as "A was influenced by B, who influenced C".
 export function PathStory({ path, animate, portraits, selected, onSelect }: Props) {
   const count = path.nodes.length;
-  const row = useFits(count);
+  const { row, tile } = useLayout(count);
   return (
     <ol
       className={`story${row ? " row" : ""}${animate ? " enter" : ""}`}
       data-count={count}
+      style={{ "--tile": `${tile}px` } as React.CSSProperties}
       aria-label="The path"
     >
       {path.nodes.map((node, i) => {
@@ -28,6 +29,7 @@ export function PathStory({ path, animate, portraits, selected, onSelect }: Prop
             <button
               type="button"
               className="step"
+              title={node.label}
               data-side={i === 0 ? "start" : i === count - 1 ? "end" : undefined}
               aria-pressed={selected === node.id}
               onClick={() => onSelect(node)}
@@ -64,6 +66,7 @@ function Tile({ node, portrait }: { node: ApiNode; portrait?: Portrait }) {
             width={120}
             height={150}
             decoding="async"
+            crossOrigin="anonymous"
             referrerPolicy="no-referrer"
             data-loaded={loaded}
             onLoad={() => setLoaded(true)}
@@ -72,7 +75,11 @@ function Tile({ node, portrait }: { node: ApiNode; portrait?: Portrait }) {
       </span>
     );
   }
-  return <span className="tile idea">{node.label}</span>;
+  return (
+    <span className="tile idea">
+      <span>{node.label}</span>
+    </span>
+  );
 }
 
 const typeWord: Record<string, string> = {
@@ -85,15 +92,23 @@ function caption(node: ApiNode): string {
   return node.type === "person" ? years(node) : [typeWord[node.type], years(node)].filter(Boolean).join(", ");
 }
 
-// A path reads as one row only when it fits the width; otherwise it stacks. It never scrolls sideways.
-function useFits(count: number): boolean {
-  const query = count <= 4 ? "(min-width: 880px)" : count <= 6 ? "(min-width: 1180px)" : "(max-width: 0px)";
-  return useSyncExternalStore(
+// The biggest tile each path length reads well at, and the least room a relation needs between tiles.
+const maxTile: Record<number, number> = { 2: 176, 3: 176, 4: 176, 5: 152, 6: 128 };
+const minGap = 84;
+const minTile = 120;
+
+// A path reads as one row only when its tiles fit the width at a readable size, shrinking as it gets
+// longer. Otherwise it stacks. It never scrolls sideways.
+function useLayout(count: number): { row: boolean; tile: number } {
+  const width = useSyncExternalStore(
     (notify) => {
-      const list = matchMedia(query);
-      list.addEventListener("change", notify);
-      return () => list.removeEventListener("change", notify);
+      addEventListener("resize", notify);
+      return () => removeEventListener("resize", notify);
     },
-    () => matchMedia(query).matches,
+    () => innerWidth,
   );
+  const room = Math.min(1120, width - 48);
+  const cap = maxTile[count] ?? 0;
+  const tile = Math.min(cap, Math.floor((room - (count - 1) * minGap) / count));
+  return tile >= minTile ? { row: true, tile } : { row: false, tile: minTile };
 }

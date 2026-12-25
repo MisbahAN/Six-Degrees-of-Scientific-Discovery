@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { type ApiNode, type Connection, getNode } from "./api";
 import type { Portrait } from "./portraits";
-import { years } from "./relations";
+import { relationWords, years } from "./relations";
 
 interface Props {
   node: ApiNode;
@@ -49,7 +49,14 @@ export function NodeDetails({ node, portrait, onClose }: Props) {
       </button>
       {portrait && (
         <figure className="photo">
-          <img src={portrait.src} alt="" width={120} height={150} referrerPolicy="no-referrer" />
+          <img
+            src={portrait.src}
+            alt=""
+            width={120}
+            height={150}
+            crossOrigin="anonymous"
+            referrerPolicy="no-referrer"
+          />
           <figcaption>
             Photo: {portrait.credit}, {portrait.licence},{" "}
             <a href={portrait.page} target="_blank" rel="noreferrer">
@@ -67,7 +74,7 @@ export function NodeDetails({ node, portrait, onClose }: Props) {
           <ul>
             {connections.map((c) => (
               <li key={c.node.id + c.phrase}>
-                {c.phrase} <b>{c.node.label}</b>
+                {relationWords(c.phrase)} <b>{c.node.label}</b>
               </li>
             ))}
           </ul>

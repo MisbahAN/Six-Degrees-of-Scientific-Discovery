@@ -38,7 +38,7 @@ function Walkthrough() {
           {total(shown, "end").toLocaleString()} reached <b>{example.to}</b>
         </span>
       </p>
-      <figcaption role="status">{caption}</figcaption>
+      <figcaption aria-live="polite">{caption}</figcaption>
       <p>
         <button type="button" className="outline" onClick={() => setStep(done ? 0 : step + 1)}>
           {done ? "Start over" : "Step"}

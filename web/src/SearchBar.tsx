@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-import { type ApiNode, getSurprise } from "./api";
+import type { ApiNode } from "./api";
 import { NodeSearch } from "./NodeSearch";
-import { shortName } from "./relations";
-import { first, last, savedPaths } from "./saved";
 
 interface Props {
   from: ApiNode | null;
@@ -19,16 +17,6 @@ export function SearchBar({ from: startFrom, to: startTo, onTrace }: Props) {
     setFrom(startFrom);
     setTo(startTo);
   }, [startFrom, startTo]);
-
-  const trace = (a: ApiNode, b: ApiNode) => {
-    setFrom(a);
-    setTo(b);
-    onTrace(a, b);
-  };
-  const surprise = () =>
-    getSurprise()
-      .then((pair) => trace(pair.from, pair.to))
-      .catch(() => {});
 
   return (
     <div className="search">
@@ -65,17 +53,6 @@ export function SearchBar({ from: startFrom, to: startTo, onTrace }: Props) {
           Trace
         </button>
       </form>
-      <p className="examples">
-        <span>Try</span>
-        {savedPaths.map((p) => (
-          <button key={first(p).id + last(p).id} type="button" onClick={() => trace(first(p), last(p))}>
-            {shortName(first(p))} to {shortName(last(p))}
-          </button>
-        ))}
-        <button type="button" onClick={surprise} className="quiet">
-          Surprise me
-        </button>
-      </p>
     </div>
   );
 }

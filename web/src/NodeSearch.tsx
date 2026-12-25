@@ -16,9 +16,12 @@ export function NodeSearch({ label, value, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const typed = useRef(false);
 
+  // A picked value fills the box. Clearing the value while typing must not wipe what was typed.
   useEffect(() => {
-    typed.current = false;
-    setText(value?.label ?? "");
+    if (value) {
+      typed.current = false;
+      setText(value.label);
+    } else if (!typed.current) setText("");
   }, [value]);
 
   useEffect(() => {
