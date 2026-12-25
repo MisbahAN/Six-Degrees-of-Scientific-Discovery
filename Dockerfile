@@ -14,5 +14,6 @@ FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /server /server
 COPY --from=build /graph.jsonl.gz /data/graph.jsonl.gz
 ENV BEHIND_PROXY=1
+ENV GOMEMLIMIT=380MiB
 EXPOSE 8080
 ENTRYPOINT ["/server", "-snapshot", "/data/graph.jsonl.gz"]

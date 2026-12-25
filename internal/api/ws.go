@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	maxNodesPerLevel = 120 // the browser draws a sample, never the whole frontier
+	maxNodesPerLevel = 700 // the browser draws a sample, never the whole frontier
 	writeTimeout     = 5 * time.Second
 	pingEvery        = 25 * time.Second
 )
@@ -162,35 +162,42 @@ func (s *Server) runSearch(ctx context.Context, conn *websocket.Conn, req search
 	if !s.send(ctx, conn, startMsg{"start", s.node(from), s.node(to)}) {
 		return
 	}
-	failed := false
-	res, err := s.g.ShortestPathAvoidingHubs(ctx, from, to, func(l graph.Level) {
-		if failed {
-			return
+	// Find the path first, then stream the rounds, so the sample can always include the path's nodes.
+	var levels []graph.Level
+	res, err := s.g.ShortestPathAvoidingHubs(ctx, from, to, func(l graph.Level) { levels = append(levels, l) })
+	if err != nil && !errors.Is(err, graph.ErrNoPath) {
+		if !errors.Is(err, context.Canceled) {
+			s.send(ctx, conn, errorMsg{"error", "the search took too long"})
 		}
-		failed = !s.send(ctx, conn, s.levelMessage(l, sent))
-	})
-	switch {
-	case failed || errors.Is(err, context.Canceled):
-		return // the client went away or started another search
-	case errors.Is(err, graph.ErrNoPath):
-		s.send(ctx, conn, noPathMsg{"no_path", res.Visited})
-	case err != nil:
-		s.send(ctx, conn, errorMsg{"error", "the search took too long"})
-	default:
-		msg := pathMsg{Type: "path", Visited: res.Visited, Millis: float64(time.Since(began).Microseconds()) / 1000}
-		for _, n := range res.Path.Nodes {
-			msg.Nodes = append(msg.Nodes, s.node(n))
-		}
-		for _, h := range res.Path.Hops {
-			msg.Hops = append(msg.Hops, hopJSON(h))
-		}
-		s.send(ctx, conn, msg)
+		return
 	}
+	onPath := make(map[uint32]bool, len(res.Path.Nodes))
+	for _, n := range res.Path.Nodes {
+		onPath[n] = true
+	}
+	for _, l := range levels {
+		if !s.send(ctx, conn, s.levelMessage(l, sent, onPath)) {
+			return // the client went away or started another search
+		}
+	}
+	if err != nil {
+		s.send(ctx, conn, noPathMsg{"no_path", res.Visited})
+		return
+	}
+	msg := pathMsg{Type: "path", Visited: res.Visited, Millis: float64(time.Since(began).Microseconds()) / 1000}
+	for _, n := range res.Path.Nodes {
+		msg.Nodes = append(msg.Nodes, s.node(n))
+	}
+	for _, h := range res.Path.Hops {
+		msg.Hops = append(msg.Hops, hopJSON(h))
+	}
+	s.send(ctx, conn, msg)
 }
 
 // levelMessage samples the best connected nodes of a round whose parent the
 // browser already has, so every drawn node has a visible edge to the rest.
-func (s *Server) levelMessage(l graph.Level, sent map[uint32]bool) levelMsg {
+// Nodes on the final path always come first, because the answer must be drawn.
+func (s *Server) levelMessage(l graph.Level, sent, onPath map[uint32]bool) levelMsg {
 	side := "start"
 	if !l.FromStart {
 		side = "end"
@@ -202,6 +209,10 @@ func (s *Server) levelMessage(l graph.Level, sent map[uint32]bool) levelMsg {
 		}
 	}
 	sort.Slice(candidates, func(a, b int) bool {
+		pa, pb := onPath[l.Reached[candidates[a]]], onPath[l.Reached[candidates[b]]]
+		if pa != pb {
+			return pa
+		}
 		return s.g.Degree(l.Reached[candidates[a]]) > s.g.Degree(l.Reached[candidates[b]])
 	})
 	candidates = candidates[:min(maxNodesPerLevel, len(candidates))]
