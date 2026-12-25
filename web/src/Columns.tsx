@@ -1,8 +1,4 @@
-import { useEffect, useState } from "react";
-import type { ApiNode } from "./api";
-import type { StageLevel } from "./useSearch";
-
-type Level = Pick<StageLevel, "side" | "depth" | "reached">;
+type Level = { side: "start" | "end"; depth: number; reached: number };
 
 const maxDots = 14;
 // Dots grow with the log of the real count, so one idea and ten thousand both read.
@@ -40,37 +36,6 @@ export function Columns({ levels, closing = false }: { levels: Level[]; closing?
           <small>{l.reached.toLocaleString()}</small>
         </div>
       ))}
-    </div>
-  );
-}
-
-interface Props {
-  from: ApiNode | null;
-  to: ApiNode | null;
-  levels: StageLevel[];
-  closing: boolean;
-}
-
-// Stage shows a running search: columns appear when their time comes, and the totals count up with them.
-export function Stage({ from, to, levels, closing }: Props) {
-  const [now, setNow] = useState(() => performance.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(performance.now()), 40);
-    return () => clearInterval(id);
-  }, []);
-  const shown = levels.filter((l) => l.at <= now);
-
-  return (
-    <div className="stage" data-closing={closing} aria-hidden="true">
-      <Columns levels={shown} closing={closing} />
-      <p className="totals">
-        <span data-side="start">
-          <b>{from?.label ?? "Start"}</b> {total(shown, "start").toLocaleString()} reached
-        </span>
-        <span data-side="end">
-          {total(shown, "end").toLocaleString()} reached <b>{to?.label ?? "End"}</b>
-        </span>
-      </p>
     </div>
   );
 }

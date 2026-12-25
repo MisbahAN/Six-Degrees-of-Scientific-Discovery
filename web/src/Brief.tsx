@@ -1,23 +1,16 @@
+import { RoundsDemo } from "./graph/RoundsDemo";
 import { Link } from "./Link";
 import measured from "./measured.json";
-import { Columns } from "./Stage";
 
-const { example } = measured;
-
-// Brief is the short explanation under the answer: the same dot columns, with plain captions.
+// Brief is the short explanation under the answer: the same graph, one round at a time.
 export function Brief() {
   return (
     <section className="brief wrap" aria-labelledby="brief-title">
       <h2 id="brief-title">How a search runs</h2>
-      <figure>
-        <Columns levels={example.levels as never} />
-        <figcaption>
-          {example.from} to {example.to}: {example.visited.toLocaleString()} ideas looked at, 4 hops.
-        </figcaption>
-      </figure>
+      <RoundsDemo />
       <ol>
         <li>The search starts at both ideas at once.</li>
-        <li>Each side grows one step at a time. A column is everything one step reached.</li>
+        <li>Each side grows one step at a time. A round is everything one more step reached.</li>
         <li>When the two sides touch, the steps between them are the shortest chain.</li>
       </ol>
       <p className="measured">

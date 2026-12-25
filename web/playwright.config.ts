@@ -6,7 +6,8 @@ const webPort = process.env.E2E_WEB_PORT ?? "5173";
 
 export default defineConfig({
   testDir: "e2e",
-  use: { baseURL: `http://localhost:${webPort}` },
+  // Reduced motion shows every answer at once; the animation has its own test.
+  use: { baseURL: `http://localhost:${webPort}`, reducedMotion: "reduce" },
   projects: [
     { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
     { name: "phone", use: { viewport: { width: 390, height: 844 } } },

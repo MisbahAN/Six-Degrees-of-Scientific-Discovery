@@ -1,6 +1,6 @@
 import { useState } from "react";
+import { Columns, total } from "./Columns";
 import measured from "./measured.json";
-import { Columns, total } from "./Stage";
 
 const { example } = measured;
 const levels = example.levels as { side: "start" | "end"; depth: number; reached: number }[];

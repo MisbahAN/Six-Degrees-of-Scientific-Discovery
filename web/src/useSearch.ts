@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type ApiNode, type FoundPath, openSearch, type SearchHandle, type ServerMessage } from "./api";
+import { buildReplay, type LevelMessage, type Replay } from "./graph/replay";
 import { markServerDown, serverUp, whenUp } from "./server";
 
 export interface Answer {
@@ -7,37 +8,23 @@ export interface Answer {
   to: ApiNode;
   path: FoundPath | null;
   visited: number;
-}
-
-export interface StageLevel {
-  side: "start" | "end";
-  depth: number;
-  reached: number;
-  at: number; // when this column may appear, in performance.now() time
+  replay: Replay | null; // how the search ran, for the picture; null while a saved one loads
 }
 
 export type Phase =
   | { name: "idle" }
   | { name: "waking" }
-  | { name: "searching"; from: ApiNode | null; to: ApiNode | null; levels: StageLevel[]; closing: boolean }
+  | { name: "searching" }
   | { name: "error"; message: string; retry: [string, string] };
 
-// Levels appear 90 ms apart, each gap 15% shorter than the last, so any number of levels fits in
-// about 0.6 s; the touch and fade add 0.4 s. A search with many levels still ends within 1.4 s.
-const firstGap = 90;
-const shrink = 0.85;
-const touchMs = 420;
-const fadeMs = 260;
-
-const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// useSearch owns what the result area shows: the last answer, and one running search at a time.
+// useSearch owns what the result shows: the last answer, and one running search at a time.
 export function useSearch(initial: Answer | null) {
   const [answer, setAnswer] = useState(initial);
   const [phase, setPhase] = useState<Phase>({ name: "idle" });
+  // Each new answer plays from the start; instant means it is shown finished.
+  const [play, setPlay] = useState({ key: 0, instant: false });
   const run = useRef(0); // a search is current only while its number is
   const socket = useRef<SearchHandle | null>(null);
-  const timers = useRef<number[]>([]);
   const running = useRef("");
 
   const stop = useCallback(() => {
@@ -45,8 +32,6 @@ export function useSearch(initial: Answer | null) {
     running.current = "";
     socket.current?.close();
     socket.current = null;
-    for (const t of timers.current) clearTimeout(t);
-    timers.current = [];
   }, []);
   useEffect(() => stop, [stop]);
 
@@ -56,23 +41,30 @@ export function useSearch(initial: Answer | null) {
   }, [stop]);
 
   const show = useCallback(
-    (next: Answer | null) => {
+    (next: Answer | null, instant = false) => {
       stop();
       setAnswer(next);
+      setPlay((p) => ({ key: p.key + 1, instant }));
       setPhase({ name: "idle" });
     },
     [stop],
   );
 
+  // A saved replay arrives after its answer is already showing; it replaces it without a restart.
+  const attach = useCallback((replay: Replay, id: string) => {
+    setAnswer((a) => (a && !a.replay && a.from.id + a.to.id === id ? { ...a, replay } : a));
+  }, []);
+
+  const again = useCallback(() => setPlay((p) => ({ key: p.key + 1, instant: false })), []);
+
   const search = useCallback(
-    (from: string, to: string, retried = false) => {
+    (from: string, to: string, instant = false, retried = false) => {
       const key = `${from}>${to}`;
       if (running.current === key) return; // a double click
       stop();
       running.current = key;
       const id = run.current;
       const current = () => run.current === id;
-      const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
       const fail = (message: string) => {
         stop();
         setPhase({ name: "error", message, retry: [from, to] });
@@ -80,10 +72,8 @@ export function useSearch(initial: Answer | null) {
 
       const start = () => {
         let ends: { from: ApiNode; to: ApiNode } | null = null;
-        let levels: StageLevel[] = [];
-        let lastAt = performance.now();
-        const animate = !reducedMotion();
-        setPhase({ name: "searching", from: null, to: null, levels: [], closing: false });
+        const levels: LevelMessage[] = [];
+        setPhase({ name: "searching" });
 
         const finish = (msg: ServerMessage) => {
           if (!current()) return;
@@ -91,9 +81,15 @@ export function useSearch(initial: Answer | null) {
             return fail(msg.type === "error" ? msg.message : "Unexpected reply.");
           const done: Answer =
             msg.type === "path"
-              ? { ...ends, path: msg, visited: msg.visited }
-              : { ...ends, path: null, visited: msg.type === "no_path" ? msg.visited : 0 };
+              ? {
+                  ...ends,
+                  path: msg,
+                  visited: msg.visited,
+                  replay: buildReplay(ends.from, ends.to, levels, msg),
+                }
+              : { ...ends, path: null, visited: msg.type === "no_path" ? msg.visited : 0, replay: null };
           setAnswer(done);
+          setPlay((p) => ({ key: p.key + 1, instant }));
           setPhase({ name: "idle" });
           running.current = "";
         };
@@ -103,26 +99,9 @@ export function useSearch(initial: Answer | null) {
           to,
           (msg) => {
             if (!current()) return;
-            if (msg.type === "start") {
-              ends = { from: msg.from, to: msg.to };
-              setPhase((p) => (p.name === "searching" ? { ...p, from: msg.from, to: msg.to } : p));
-            } else if (msg.type === "level") {
-              if (!animate) return;
-              const gap = firstGap * shrink ** levels.length;
-              lastAt = Math.max(performance.now(), lastAt + gap);
-              levels = [...levels, { side: msg.side, depth: msg.depth, reached: msg.reached, at: lastAt }];
-              const shown = levels;
-              setPhase((p) => (p.name === "searching" ? { ...p, levels: shown } : p));
-            } else if (!animate || msg.type === "error") {
-              finish(msg);
-            } else {
-              const wait = Math.max(0, lastAt - performance.now());
-              later(
-                () => setPhase((p) => (p.name === "searching" ? { ...p, closing: true } : p)),
-                wait + touchMs - fadeMs,
-              );
-              later(() => finish(msg), wait + touchMs);
-            }
+            if (msg.type === "start") ends = { from: msg.from, to: msg.to };
+            else if (msg.type === "level") levels.push(msg);
+            else finish(msg);
           },
           (dropped) => {
             if (!dropped || !current()) return;
@@ -130,7 +109,7 @@ export function useSearch(initial: Answer | null) {
             if (!ends && !retried) {
               markServerDown();
               running.current = "";
-              search(from, to, true);
+              search(from, to, instant, true);
             } else fail("Connection lost. Try again.");
           },
         );
@@ -146,5 +125,5 @@ export function useSearch(initial: Answer | null) {
     [stop],
   );
 
-  return { answer, phase, search, show, cancel };
+  return { answer, phase, play, search, show, attach, again, cancel };
 }
