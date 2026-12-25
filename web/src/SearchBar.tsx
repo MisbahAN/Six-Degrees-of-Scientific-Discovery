@@ -5,13 +5,12 @@ import { shortName } from "./relations";
 import { first, last, savedPaths } from "./saved";
 
 interface Props {
-  busy: boolean;
   from: ApiNode | null;
   to: ApiNode | null;
   onTrace(from: ApiNode, to: ApiNode): void;
 }
 
-export function SearchBar({ busy, from: startFrom, to: startTo, onTrace }: Props) {
+export function SearchBar({ from: startFrom, to: startTo, onTrace }: Props) {
   const [from, setFrom] = useState(startFrom);
   const [to, setTo] = useState(startTo);
 
@@ -62,7 +61,7 @@ export function SearchBar({ busy, from: startFrom, to: startTo, onTrace }: Props
           </svg>
         </button>
         <NodeSearch label="To" value={to} onChange={setTo} />
-        <button type="submit" className="trace" disabled={!from || !to || busy}>
+        <button type="submit" className="trace" disabled={!from || !to}>
           Trace
         </button>
       </form>

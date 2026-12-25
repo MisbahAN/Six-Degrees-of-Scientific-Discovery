@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { type ApiNode, type FoundPath, getPath } from "./api";
+import { useEffect, useState } from "react";
+import type { ApiNode, FoundPath } from "./api";
 import { Page } from "./Chrome";
 import { HowItWorks } from "./HowItWorks";
 import { NodeDetails } from "./NodeDetails";
 import { PathStory } from "./PathStory";
+import { usePortraits } from "./portraits";
 import { SearchBar } from "./SearchBar";
+import { Stage } from "./Stage";
 import { first, last, savedPathFor, savedPaths } from "./saved";
+import { serverUp, whenUp } from "./server";
 import { pairToSearch, parsePair } from "./urlState";
+import { type Answer, useSearch } from "./useSearch";
 
 export function App() {
   const [page, setPage] = useState(location.hash);
@@ -21,63 +25,66 @@ export function App() {
   return <Page>{page === "#how-it-works" ? <HowItWorks /> : <Explorer />}</Page>;
 }
 
-interface Answer {
-  from: ApiNode;
-  to: ApiNode;
-  path: FoundPath | null;
-}
-
 const start = savedPaths[0] as FoundPath;
-const startAnswer: Answer = { from: first(start), to: last(start), path: start };
+const fromSaved = (path: FoundPath): Answer => ({
+  from: first(path),
+  to: last(path),
+  path,
+  visited: path.visited,
+});
 
 function Explorer() {
-  const [answer, setAnswer] = useState(startAnswer);
-  const [status, setStatus] = useState<"idle" | "searching" | "error">("idle");
+  const initialPair = parsePair(location.search);
+  const initialSaved = initialPair ? savedPathFor(initialPair.from, initialPair.to) : start;
+  const { answer, phase, search, show, cancel } = useSearch(initialSaved ? fromSaved(initialSaved) : null);
   const [selected, setSelected] = useState<ApiNode | null>(null);
-  const abort = useRef<AbortController | null>(null);
+  const [fresh, setFresh] = useState(false);
 
-  const show = useCallback((from: string, to: string) => {
-    abort.current?.abort();
+  const go = (from: string, to: string) => {
     setSelected(null);
     const saved = savedPathFor(from, to);
     if (saved) {
-      setAnswer({ from: first(saved), to: last(saved), path: saved });
-      setStatus("idle");
-      return;
+      setFresh(false);
+      show(fromSaved(saved));
+    } else {
+      setFresh(true);
+      search(from, to);
     }
-    const controller = new AbortController();
-    abort.current = controller;
-    setStatus("searching");
-    getPath(from, to, controller.signal)
-      .then((r) => {
-        setAnswer({ from: r.from, to: r.to, path: r.found ? (r as FoundPath) : null });
-        setStatus("idle");
-      })
-      .catch((err: Error) => err.name !== "AbortError" && setStatus("error"));
-  }, []);
+  };
 
   const trace = (from: ApiNode, to: ApiNode) => {
     history.pushState(null, "", pairToSearch({ from: from.id, to: to.id }));
-    show(from.id, to.id);
+    go(from.id, to.id);
   };
 
-  // A shared link and the back and forward buttons both land here.
+  // A shared link and the back and forward buttons both land here. The server is woken early.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; go only closes over stable setters
   useEffect(() => {
+    if (!serverUp()) whenUp().catch(() => {});
     const fromUrl = () => {
       const pair = parsePair(location.search);
-      if (pair) show(pair.from, pair.to);
-      else {
-        setAnswer(startAnswer);
-        setStatus("idle");
-      }
+      if (pair) go(pair.from, pair.to);
+      else go(start.nodes[0]?.id ?? "", start.nodes[start.nodes.length - 1]?.id ?? "");
     };
-    fromUrl();
+    if (initialPair && !initialSaved) fromUrl();
     addEventListener("popstate", fromUrl);
     return () => removeEventListener("popstate", fromUrl);
-  }, [show]);
+  }, []);
 
-  const { path } = answer;
-  const hops = path?.hops.length ?? 0;
+  const busy = phase.name === "searching" || phase.name === "waking";
+  useEffect(() => {
+    if (!busy) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && cancel();
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [busy, cancel]);
+
+  const searching = phase.name === "searching";
+  const boxFrom = searching && phase.from ? phase.from : (answer?.from ?? null);
+  const boxTo = searching && phase.to ? phase.to : (answer?.to ?? null);
+  const path = answer?.path ?? null;
+  const portraits = usePortraits(path?.nodes ?? []);
+
   return (
     <main>
       <section className="hero wrap">
@@ -85,21 +92,62 @@ function Explorer() {
         <p className="lede">
           The shortest chain of real Wikidata relations between any two ideas or scientists.
         </p>
-        <SearchBar busy={status === "searching"} from={answer.from} to={answer.to} onTrace={trace} />
+        <SearchBar from={boxFrom} to={boxTo} onTrace={trace} />
       </section>
-      <section className="result wrap" aria-label="Result" data-busy={status === "searching"}>
+      <section className="result wrap" aria-label="Result" data-busy={phase.name === "waking"}>
         <p className="status" role="status">
-          {status === "searching"
-            ? "Searching…"
-            : status === "error"
-              ? "The search failed. Try again."
-              : path
-                ? `${hops} ${hops === 1 ? "hop" : "hops"}, ${path.visited.toLocaleString()} ideas explored`
-                : `No chain connects ${answer.from.label} and ${answer.to.label} in the data we hold.`}
+          <Status phase={phase} answer={answer} onRetry={(f, t) => search(f, t)} />
         </p>
-        {path && <PathStory path={path} selected={selected?.id ?? null} onSelect={setSelected} />}
+        {searching && <Stage from={phase.from} to={phase.to} levels={phase.levels} closing={phase.closing} />}
+        {phase.name === "waking" && !path && <div className="stage waiting" aria-hidden="true" />}
+        {!searching && path && (
+          <PathStory
+            key={path.nodes.map((n) => n.id).join()}
+            path={path}
+            animate={fresh}
+            portraits={portraits}
+            selected={selected?.id ?? null}
+            onSelect={setSelected}
+          />
+        )}
       </section>
-      {selected && <NodeDetails node={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <NodeDetails
+          node={selected}
+          portrait={portraits.get(selected.id)}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </main>
   );
+}
+
+function Status(props: {
+  phase: ReturnType<typeof useSearch>["phase"];
+  answer: Answer | null;
+  onRetry(f: string, t: string): void;
+}) {
+  const { phase, answer } = props;
+  switch (phase.name) {
+    case "waking":
+      return "Waking the server, up to a minute. Esc cancels.";
+    case "searching":
+      return "Searching. Esc cancels.";
+    case "error":
+      return (
+        <>
+          {phase.message}{" "}
+          <button type="button" className="link" onClick={() => props.onRetry(...phase.retry)}>
+            Try again
+          </button>
+        </>
+      );
+    case "idle": {
+      if (!answer) return "";
+      if (!answer.path)
+        return `No chain connects ${answer.from.label} and ${answer.to.label} in the data we hold (${answer.visited.toLocaleString()} ideas checked).`;
+      const hops = answer.path.hops.length;
+      return `${hops} ${hops === 1 ? "hop" : "hops"}, ${answer.visited.toLocaleString()} ideas explored`;
+    }
+  }
 }

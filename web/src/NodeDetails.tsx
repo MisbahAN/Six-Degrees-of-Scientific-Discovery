@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { type ApiNode, type Connection, getNode } from "./api";
+import type { Portrait } from "./portraits";
 import { years } from "./relations";
 
 interface Props {
   node: ApiNode;
+  portrait?: Portrait;
   onClose(): void;
 }
 
 // NodeDetails is a side panel (a bottom sheet on phones): what one idea is, a few links out, and its source.
-export function NodeDetails({ node, onClose }: Props) {
+export function NodeDetails({ node, portrait, onClose }: Props) {
   const [connections, setConnections] = useState<Connection[] | null>(null);
   const close = useRef<HTMLButtonElement>(null);
 
@@ -45,6 +47,17 @@ export function NodeDetails({ node, onClose }: Props) {
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
+      {portrait && (
+        <figure className="photo">
+          <img src={portrait.src} alt="" width={120} height={150} referrerPolicy="no-referrer" />
+          <figcaption>
+            Photo: {portrait.credit}, {portrait.licence},{" "}
+            <a href={portrait.page} target="_blank" rel="noreferrer">
+              Wikimedia Commons
+            </a>
+          </figcaption>
+        </figure>
+      )}
       <h2>{node.label}</h2>
       <p className="meta">{[node.type, years(node)].filter(Boolean).join(", ")}</p>
       {node.description && <p>{node.description}</p>}
