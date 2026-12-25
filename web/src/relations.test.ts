@@ -14,6 +14,7 @@ describe("relations", () => {
     expect(years({ ...node, year: 1971 })).toBe("born 1971");
     expect(years({ ...node, description: "mathematician (1934–)" })).toBe("born 1934");
     expect(years({ ...node, type: "discovery", year: 1957 })).toBe("1957");
+    expect(years({ ...node, year: -383 })).toBe("born 383 BC");
   });
   it("takes first and last initials", () => {
     expect(initials("Johann Wilhelm Ritter")).toBe("JR");

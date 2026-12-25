@@ -30,7 +30,8 @@ export function years(node: ApiNode): string {
   if (span?.[2]) return `${span[1]}–${span[2]}`;
   if (span) return `born ${span[1]}`; // no end year: the person is alive
   if (!node.year) return "";
-  return node.type === "person" ? `born ${node.year}` : String(node.year);
+  const year = node.year < 0 ? `${-node.year} BC` : String(node.year);
+  return node.type === "person" ? `born ${year}` : year;
 }
 
 export function initials(label: string): string {
