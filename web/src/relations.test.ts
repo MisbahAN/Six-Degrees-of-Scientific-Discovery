@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+import { initials, relationWords, years } from "./relations";
+
+const node = { id: "Q1", label: "x", type: "person" as const, url: "" };
+
+describe("relations", () => {
+  it("words a relation as a sentence", () => {
+    expect(relationWords("influenced by")).toBe("was influenced by");
+    expect(relationWords("something new")).toBe("something new");
+  });
+  it("reads a lifespan from the description", () => {
+    expect(years({ ...node, description: "physicist (1879–1955)", year: 1879 })).toBe("1879–1955");
+    expect(years({ ...node, description: "Scottish philosopher (1711-1776)" })).toBe("1711–1776");
+    expect(years({ ...node, year: 1950 })).toBe("1950");
+  });
+  it("takes first and last initials", () => {
+    expect(initials("Johann Wilhelm Ritter")).toBe("JR");
+    expect(initials("Aristotle")).toBe("A");
+  });
+});

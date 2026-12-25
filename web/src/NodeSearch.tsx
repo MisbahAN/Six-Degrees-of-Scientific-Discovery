@@ -16,9 +16,12 @@ export function NodeSearch({ label, value, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const typed = useRef(false);
 
+  // A picked value fills the box. Clearing the value while typing must not wipe what was typed.
   useEffect(() => {
-    typed.current = false;
-    setText(value?.label ?? "");
+    if (value) {
+      typed.current = false;
+      setText(value.label);
+    } else if (!typed.current) setText("");
   }, [value]);
 
   useEffect(() => {
@@ -73,7 +76,9 @@ export function NodeSearch({ label, value, onChange }: Props) {
         aria-activedescendant={showList ? `${id}-${active}` : undefined}
         aria-autocomplete="list"
         autoComplete="off"
-        placeholder="Search an idea or a scientist"
+        placeholder="Idea or scientist…"
+        name={label.toLowerCase()}
+        spellCheck={false}
         value={text}
         onChange={(e) => {
           typed.current = true;

@@ -1,0 +1,26 @@
+{
+  "query": {
+    "pages": {
+      "6372844": {
+        "pageid": 6372844,
+        "ns": 6,
+        "title": "File:Albert Einstein Head cleaned.jpg",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Albert_Einstein_Head_cleaned.jpg/250px-Albert_Einstein_Head_cleaned.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head_cleaned.jpg",
+            "extmetadata": {
+              "LicenseShortName": {
+                "value": "Public domain"
+              },
+              "Artist": {
+                "value": "<bdi><a href=\"https://www.wikidata.org/wiki/Q66480610\" class=\"extiw\" title=\"d:Q66480610\"><span title=\"American photographer (1889\u20131968)\">Oren Jack Turner</span></a></bdi>"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

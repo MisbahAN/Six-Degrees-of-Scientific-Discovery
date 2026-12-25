@@ -1,0 +1,40 @@
+{
+  "entities": {
+    "Q937": {
+      "claims": {
+        "P18": [
+          {
+            "mainsnak": {
+              "datavalue": {
+                "value": "Einstein 1921 by F Schmutzer - restoration.jpg"
+              }
+            },
+            "rank": "normal"
+          },
+          {
+            "mainsnak": {
+              "datavalue": {
+                "value": "Albert Einstein Head cleaned.jpg"
+              }
+            },
+            "rank": "preferred"
+          }
+        ]
+      }
+    },
+    "Q37160": {
+      "claims": {
+        "P18": [
+          {
+            "mainsnak": {
+              "datavalue": {
+                "value": "David Hume Ramsay.jpg"
+              }
+            },
+            "rank": "normal"
+          }
+        ]
+      }
+    }
+  }
+}

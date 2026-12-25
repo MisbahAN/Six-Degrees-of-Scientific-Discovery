@@ -1,0 +1,25 @@
+{
+  "graphVersion": "9a0d09d30ced",
+  "builtAt": "2026-12-23",
+  "nodes": 301082,
+  "edges": 446225,
+  "people": 160471,
+  "fields": 11825,
+  "discoveries": 128786,
+  "discoveriesWithoutAstronomical": 22015,
+  "astronomicalObjects": 106771,
+  "searchMedianMicros": 370,
+  "searchPairs": 2000,
+  "machine": "Apple M3, 8 cores, 16 GB",
+  "example": {
+    "from": "Marie Curie",
+    "to": "Charles Darwin",
+    "visited": 1491,
+    "levels": [
+      { "side": "start", "depth": 1, "reached": 16 },
+      { "side": "end", "depth": 1, "reached": 25 },
+      { "side": "start", "depth": 2, "reached": 647 },
+      { "side": "end", "depth": 2, "reached": 801 }
+    ]
+  }
+}

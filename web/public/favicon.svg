@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    rect { fill: #141517; }
+    line { stroke: #fbfbfc; }
+    @media (prefers-color-scheme: dark) { rect { fill: #f2f3f4; } line { stroke: #111214; } }
+  </style>
+  <rect width="32" height="32" rx="7"/>
+  <line x1="9" y1="16" x2="23" y2="16" stroke-width="2"/>
+  <circle cx="9" cy="16" r="4" fill="#2f5bff"/>
+  <circle cx="23" cy="16" r="4" fill="#e0402a"/>
+</svg>

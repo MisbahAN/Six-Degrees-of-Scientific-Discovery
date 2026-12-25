@@ -1,85 +1,150 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type ApiNode, type FoundPath, openSearch, type SearchHandle } from "./api";
-import { Replay } from "./replay";
-import type { Scene } from "./scene";
+import { type ApiNode, type FoundPath, openSearch, type SearchHandle, type ServerMessage } from "./api";
+import { markServerDown, serverUp, whenUp } from "./server";
 
-export type SearchState =
-  | { phase: "idle" }
-  | { phase: "searching"; from: ApiNode; to: ApiNode; explored: number; depth: number }
-  | { phase: "found"; from: ApiNode; to: ApiNode; path: FoundPath }
-  | { phase: "no_path"; from: ApiNode; to: ApiNode; visited: number }
-  | { phase: "error"; message: string };
+export interface Answer {
+  from: ApiNode;
+  to: ApiNode;
+  path: FoundPath | null;
+  visited: number;
+}
 
-// A level is shown for this long, however fast the server found it.
-const levelMs = 900;
-const stepsPerLevel = 6;
+export interface StageLevel {
+  side: "start" | "end";
+  depth: number;
+  reached: number;
+  at: number; // when this column may appear, in performance.now() time
+}
 
-// useSearch runs one search at a time: it streams levels from the server and
-// replays them onto the scene at a pace people can follow.
-export function useSearch(scene: Scene | null) {
-  const [state, setState] = useState<SearchState>({ phase: "idle" });
+export type Phase =
+  | { name: "idle" }
+  | { name: "waking" }
+  | { name: "searching"; from: ApiNode | null; to: ApiNode | null; levels: StageLevel[]; closing: boolean }
+  | { name: "error"; message: string; retry: [string, string] };
+
+// Levels appear 90 ms apart, each gap 15% shorter than the last, so any number of levels fits in
+// about 0.6 s; the touch and fade add 0.4 s. A search with many levels still ends within 1.4 s.
+const firstGap = 90;
+const shrink = 0.85;
+const touchMs = 420;
+const fadeMs = 260;
+
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// useSearch owns what the result area shows: the last answer, and one running search at a time.
+export function useSearch(initial: Answer | null) {
+  const [answer, setAnswer] = useState(initial);
+  const [phase, setPhase] = useState<Phase>({ name: "idle" });
+  const run = useRef(0); // a search is current only while its number is
   const socket = useRef<SearchHandle | null>(null);
-  const replay = useRef<Replay | null>(null);
+  const timers = useRef<number[]>([]);
+  const running = useRef("");
 
   const stop = useCallback(() => {
+    run.current++;
+    running.current = "";
     socket.current?.close();
-    replay.current?.stop();
-    socket.current = replay.current = null;
+    socket.current = null;
+    for (const t of timers.current) clearTimeout(t);
+    timers.current = [];
   }, []);
-
   useEffect(() => stop, [stop]);
 
-  const run = useCallback(
-    (from: string, to: string) => {
-      if (!scene) return;
+  const cancel = useCallback(() => {
+    stop();
+    setPhase({ name: "idle" });
+  }, [stop]);
+
+  const show = useCallback(
+    (next: Answer | null) => {
       stop();
-      let ends: { from: ApiNode; to: ApiNode } | null = null;
-      let explored = 0;
-      const player = new Replay(
-        {
-          onNodes: (nodes, level) => {
-            scene.reveal(nodes, level.side, level.depth);
-            explored += nodes.length;
-            if (ends) setState({ phase: "searching", ...ends, explored, depth: level.depth });
-          },
-          onDone: (last) => {
-            if (!ends) return;
-            if (last.type === "path") {
-              scene.showPath(last.nodes);
-              setState({ phase: "found", ...ends, path: last });
-            } else if (last.type === "no_path")
-              setState({ phase: "no_path", ...ends, visited: last.visited });
-            else if (last.type === "error") setState({ phase: "error", message: last.message });
-          },
-        },
-        levelMs,
-        stepsPerLevel,
-      );
-      replay.current = player;
-      socket.current = openSearch(
-        from,
-        to,
-        (msg) => {
-          if (msg.type === "start") {
-            ends = { from: msg.from, to: msg.to };
-            scene.begin(msg.from, msg.to);
-            setState({ phase: "searching", ...ends, explored: 0, depth: 0 });
-          }
-          player.push(msg);
-        },
-        (dropped) => {
-          if (dropped) setState({ phase: "error", message: "Connection lost. Try again." });
-        },
-      );
+      setAnswer(next);
+      setPhase({ name: "idle" });
     },
-    [scene, stop],
+    [stop],
   );
 
-  const reset = useCallback(() => {
-    stop();
-    scene?.clear();
-    setState({ phase: "idle" });
-  }, [scene, stop]);
+  const search = useCallback(
+    (from: string, to: string, retried = false) => {
+      const key = `${from}>${to}`;
+      if (running.current === key) return; // a double click
+      stop();
+      running.current = key;
+      const id = run.current;
+      const current = () => run.current === id;
+      const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
+      const fail = (message: string) => {
+        stop();
+        setPhase({ name: "error", message, retry: [from, to] });
+      };
 
-  return { state, run, reset };
+      const start = () => {
+        let ends: { from: ApiNode; to: ApiNode } | null = null;
+        let levels: StageLevel[] = [];
+        let lastAt = performance.now();
+        const animate = !reducedMotion();
+        setPhase({ name: "searching", from: null, to: null, levels: [], closing: false });
+
+        const finish = (msg: ServerMessage) => {
+          if (!current()) return;
+          if (msg.type === "error" || !ends)
+            return fail(msg.type === "error" ? msg.message : "Unexpected reply.");
+          const done: Answer =
+            msg.type === "path"
+              ? { ...ends, path: msg, visited: msg.visited }
+              : { ...ends, path: null, visited: msg.type === "no_path" ? msg.visited : 0 };
+          setAnswer(done);
+          setPhase({ name: "idle" });
+          running.current = "";
+        };
+
+        socket.current = openSearch(
+          from,
+          to,
+          (msg) => {
+            if (!current()) return;
+            if (msg.type === "start") {
+              ends = { from: msg.from, to: msg.to };
+              setPhase((p) => (p.name === "searching" ? { ...p, from: msg.from, to: msg.to } : p));
+            } else if (msg.type === "level") {
+              if (!animate) return;
+              const gap = firstGap * shrink ** levels.length;
+              lastAt = Math.max(performance.now(), lastAt + gap);
+              levels = [...levels, { side: msg.side, depth: msg.depth, reached: msg.reached, at: lastAt }];
+              const shown = levels;
+              setPhase((p) => (p.name === "searching" ? { ...p, levels: shown } : p));
+            } else if (!animate || msg.type === "error") {
+              finish(msg);
+            } else {
+              const wait = Math.max(0, lastAt - performance.now());
+              later(
+                () => setPhase((p) => (p.name === "searching" ? { ...p, closing: true } : p)),
+                wait + touchMs - fadeMs,
+              );
+              later(() => finish(msg), wait + touchMs);
+            }
+          },
+          (dropped) => {
+            if (!dropped || !current()) return;
+            // The host may have gone back to sleep since the last check: wake it once, then retry.
+            if (!ends && !retried) {
+              markServerDown();
+              running.current = "";
+              search(from, to, true);
+            } else fail("Connection lost. Try again.");
+          },
+        );
+      };
+
+      if (serverUp()) return start();
+      setPhase({ name: "waking" });
+      whenUp().then(
+        () => current() && start(),
+        (err: Error) => current() && fail(err.message),
+      );
+    },
+    [stop],
+  );
+
+  return { answer, phase, search, show, cancel };
 }

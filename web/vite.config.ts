@@ -5,5 +5,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [react()],
   test: { include: ["src/**/*.test.ts"] },
-  server: { proxy: { "/api": { target: "http://localhost:8080", ws: true } } },
+  server: {
+    proxy: { "/api": { target: "http://localhost:8080", ws: true }, "/healthz": "http://localhost:8080" },
+  },
 });
