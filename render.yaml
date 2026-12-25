@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: six-degrees-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: ALLOW_ORIGIN
+        sync: false # set to the Vercel address once the frontend is up
