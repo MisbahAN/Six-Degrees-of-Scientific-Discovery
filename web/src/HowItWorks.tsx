@@ -82,10 +82,10 @@ const architecture: Box[] = [
 export function HowItWorks() {
   return (
     <article className="how">
-      <a href="#map" className="back">
-        ← Back to the map
-      </a>
-      <h1>How it works</h1>
+      <small className="eyebrow">Under the hood</small>
+      <h1>
+        How it <em>works</em>
+      </h1>
       <section>
         <h2>Where the data comes from</h2>
         <p>

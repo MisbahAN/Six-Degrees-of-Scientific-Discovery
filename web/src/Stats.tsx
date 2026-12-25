@@ -14,17 +14,45 @@ interface Counts {
 
 const fmt = (n: number) => n.toLocaleString();
 
-// Stats shows what the running server actually holds, read from its own metadata.
-export function Stats() {
-  const [meta, setMeta] = useState<{ version: string; builtAt: string; stats: Counts } | null>(null);
-  const [failed, setFailed] = useState(false);
+type Meta = { version: string; builtAt: string; stats: Counts };
 
+function useMeta() {
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     getMeta()
-      .then((m) => setMeta(m as unknown as { version: string; builtAt: string; stats: Counts }))
+      .then((m) => setMeta(m as unknown as Meta))
       .catch(() => setFailed(true));
   }, []);
+  return { meta, failed };
+}
 
+// Facts is the strip under the map: the size of the graph the server holds right now.
+export function Facts() {
+  const { meta } = useMeta();
+  const s = meta?.stats;
+  if (!s?.nodes) return null;
+  const items: [string, number][] = [
+    ["ideas, people and fields", s.nodes],
+    ["links between them", s.edges],
+    ["discoveries", s.discoveries],
+    ["people", s.people],
+  ];
+  return (
+    <dl className="facts">
+      {items.map(([label, n]) => (
+        <div key={label}>
+          <dd>{fmt(n)}</dd>
+          <dt>{label}</dt>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+// Stats shows what the running server actually holds, read from its own metadata.
+export function Stats() {
+  const { meta, failed } = useMeta();
   if (failed) return <p className="note">Live numbers are unavailable right now.</p>;
   if (!meta?.stats?.nodes) return <p className="note">Loading the numbers…</p>;
   const s = meta.stats;
