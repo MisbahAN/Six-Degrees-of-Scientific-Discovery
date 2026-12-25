@@ -31,3 +31,36 @@ Run: start the server with raised limits (`-rate 1000000 -burst 1000000`, otherw
 - Time for one whole visit (pair request, socket handshake, search, answer): P50 1.6 ms, P95 27.4 ms, P99 276.5 ms.
 - These are simulated users, not real visitors. Server and load generator shared one machine (Apple M3, 8 cores, 16 GB), so the server had less CPU than it would alone.
 - The server is local; a deployed one adds network time.
+
+## Numbers moved from the README
+All on an Apple M3, 8 cores, 16 GB, Go 1.27.5, unless stated.
+
+| What | Result |
+|---|---|
+| Graph | 301,082 nodes, 446,225 links (snapshot `9a0d09d30ced`) |
+| People / fields / discoveries | 160,471 / 11,825 / 128,786 |
+| Discoveries without astronomical objects | 22,015 (the other 106,771 are mostly asteroids) |
+| Snapshot load, heap after load | 610 ms, 61 MB |
+| Search, two-sided vs plain | 93.8% faster by mean, 95.5% at the median (2,000 random pairs, same machine, 0 hop mismatches) |
+| Search, mean, plain vs two-sided | 9,244 µs vs 577 µs, which is 16x |
+| Two-sided search latency | P50 370 µs, P95 2.2 ms, P99 2.9 ms |
+| Load test | 1,000 simulated users, 40 s, 19,199 whole visits, 0 failed; P50 1.6 ms, P95 27 ms, P99 277 ms |
+
+The load test runs on the same machine as the server and uses simulated users, not real visitors. Random pairs are not what visitors will choose.
+
+## Web page numbers
+Measured on a production build served locally, with Lighthouse mobile and its simulated throttling. They are not from the live site over a real network.
+
+| What | Result |
+|---|---|
+| Lighthouse (performance, accessibility, best practices, SEO) | 100 / 100 / 100 / 100 |
+| Largest contentful paint | 0.8 s |
+| Cumulative layout shift | 0 |
+| First-load JavaScript | 78.6 KB gzip |
+| Search animation, fast network | about 1.1 s |
+
+## Cold start on the live site
+One real measurement on 2026-12-25: the backend had been idle for more than 15 minutes. Opening a shared link showed both names after 1.8 s, the server answered its health check after 36.3 s, and the path showed after 38.9 s. This is Render's free plan, from a Mac on a home connection, one run.
+
+## Not measured
+Frame rate. Example pairs on the site are hand-picked (five saved paths), and "Surprise me" picks from 50 well-known scientists and ideas whose 1,225 pairs were all checked to have a path.
