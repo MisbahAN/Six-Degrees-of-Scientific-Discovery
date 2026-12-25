@@ -11,44 +11,73 @@ interface Props {
   onSelect(node: ApiNode): void;
 }
 
-// PathStory is the answer: one ordered list, read as "A was influenced by B, who influenced C".
+// PathStory is the answer: an ordered list, read as "A was influenced by B, who influenced C".
 export function PathStory({ path, animate, portraits, selected, onSelect }: Props) {
   const count = path.nodes.length;
-  const { row, tile } = useLayout(count);
+  const { perRow, tile, gap } = useLayout(count);
+  const rows = Math.ceil(count / perRow);
+  const wide = perRow > 1;
+
+  const item = (node: ApiNode, i: number, showRelation: boolean) => {
+    const hop = path.hops[i];
+    return (
+      <li key={node.id} style={{ "--i": i } as React.CSSProperties}>
+        <button
+          type="button"
+          className="step"
+          title={node.label}
+          data-side={i === 0 ? "start" : i === count - 1 ? "end" : undefined}
+          aria-pressed={selected === node.id}
+          onClick={() => onSelect(node)}
+        >
+          <Tile node={node} portrait={portraits.get(node.id)} />
+          <span className="caption">
+            {node.type === "person" && <b>{node.label}</b>}
+            <small>{caption(node)}</small>
+          </span>
+        </button>
+        {hop && showRelation && (
+          <p className="relation">
+            <span>{relationWords(hop.phrase)}</span>
+          </p>
+        )}
+      </li>
+    );
+  };
+
+  const style = { "--tile": `${tile}px`, "--gap": `${gap}px` } as React.CSSProperties;
+  const cls = `story${wide ? " row" : ""}${animate ? " enter" : ""}`;
+  if (!wide) {
+    return (
+      <ol className={cls} data-count={count} style={style} aria-label="The path">
+        {path.nodes.map((node, i) => item(node, i, true))}
+      </ol>
+    );
+  }
   return (
-    <ol
-      className={`story${row ? " row" : ""}${animate ? " enter" : ""}`}
-      data-count={count}
-      style={{ "--tile": `${tile}px` } as React.CSSProperties}
-      aria-label="The path"
-    >
-      {path.nodes.map((node, i) => {
-        const hop = path.hops[i];
+    <div className="story-rows" data-dense={tile < 112} style={style}>
+      {Array.from({ length: rows }, (_, r) => {
+        const first = r * perRow;
+        const last = Math.min(count, first + perRow) - 1;
         return (
-          <li key={node.id} style={{ "--i": i } as React.CSSProperties}>
-            <button
-              type="button"
-              className="step"
-              title={node.label}
-              data-side={i === 0 ? "start" : i === count - 1 ? "end" : undefined}
-              aria-pressed={selected === node.id}
-              onClick={() => onSelect(node)}
+          <div key={first}>
+            <ol
+              className={cls}
+              start={first + 1}
+              data-count={count}
+              aria-label={rows === 1 ? "The path" : `The path, row ${r + 1}`}
             >
-              <Tile node={node} portrait={portraits.get(node.id)} />
-              <span className="caption">
-                {node.type === "person" && <b>{node.label}</b>}
-                <small>{caption(node)}</small>
-              </span>
-            </button>
-            {hop && (
-              <p className="relation">
-                <span>{relationWords(hop.phrase)}</span>
+              {path.nodes.slice(first, last + 1).map((node, k) => item(node, first + k, first + k < last))}
+            </ol>
+            {r < rows - 1 && path.hops[last] && (
+              <p className="relation turn">
+                <span>{relationWords(path.hops[last].phrase)}</span>
               </p>
             )}
-          </li>
+          </div>
         );
       })}
-    </ol>
+    </div>
   );
 }
 
@@ -92,15 +121,23 @@ function caption(node: ApiNode): string {
   return node.type === "person" ? years(node) : [typeWord[node.type], years(node)].filter(Boolean).join(", ");
 }
 
-// The biggest tile each path length reads well at, and how much room a relation wants between tiles.
-const maxTile: Record<number, number> = { 2: 176, 3: 176, 4: 176, 5: 152, 6: 128 };
+// The biggest tile each row length reads well at. Rows hold up to seven steps and longer paths wrap
+// onto more rows, read left to right. Only phones stack the path in one column.
+const maxTile: Record<number, number> = { 2: 176, 3: 176, 4: 176, 5: 152, 6: 128, 7: 112 };
 const roomyGap = 128; // a relation fits on one line
-const tightGap = 80; // it wraps, but the path still fits one row
-const minTile = 120;
+const tightGap = 80; // it wraps, but the row still fits
+const minTile = (perRow: number) => (perRow >= 6 ? 88 : 120);
 
-// A path reads as one row only when its tiles fit the width at a readable size, shrinking as it gets
-// longer. Otherwise it stacks. It never scrolls sideways.
-function useLayout(count: number): { row: boolean; tile: number } {
+function fitRow(room: number, perRow: number): { tile: number; gap: number } | null {
+  const cap = maxTile[perRow] ?? 112;
+  for (const minGap of [roomyGap, tightGap]) {
+    const tile = Math.min(cap, Math.floor((room - (perRow - 1) * minGap) / perRow));
+    if (tile >= minTile(perRow)) return { tile, gap: Math.floor((room - perRow * tile) / (perRow - 1)) };
+  }
+  return null;
+}
+
+function useLayout(count: number): { perRow: number; tile: number; gap: number } {
   const width = useSyncExternalStore(
     (notify) => {
       addEventListener("resize", notify);
@@ -108,9 +145,15 @@ function useLayout(count: number): { row: boolean; tile: number } {
     },
     () => innerWidth,
   );
+  if (width < 720) return { perRow: 1, tile: 120, gap: 0 };
   const room = Math.min(1120, width - 48);
-  const cap = maxTile[count] ?? 0;
-  const tileFor = (gap: number) => Math.min(cap, Math.floor((room - (count - 1) * gap) / count));
-  const tile = tileFor(roomyGap) >= minTile ? tileFor(roomyGap) : tileFor(tightGap);
-  return tile >= minTile ? { row: true, tile } : { row: false, tile: minTile };
+  for (let perRow = Math.min(count, 7); perRow >= 2; perRow--) {
+    if (!fitRow(room, perRow)) continue;
+    const rows = Math.ceil(count / perRow);
+    const even = Math.ceil(count / rows);
+    const evenFit = fitRow(room, even);
+    if (evenFit) return { perRow: even, ...evenFit };
+    return { perRow, ...(fitRow(room, perRow) as { tile: number; gap: number }) };
+  }
+  return { perRow: 1, tile: 120, gap: 0 };
 }

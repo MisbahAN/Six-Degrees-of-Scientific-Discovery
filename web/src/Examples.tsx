@@ -1,4 +1,5 @@
-import { type ApiNode, getSurprise } from "./api";
+import type { ApiNode } from "./api";
+import { surprisePair } from "./famous";
 import { shortName } from "./relations";
 import { first, last, savedPaths } from "./saved";
 
@@ -8,10 +9,10 @@ interface Props {
 }
 
 export function Examples({ className, onTrace }: Props) {
-  const surprise = () =>
-    getSurprise()
-      .then((pair) => onTrace(pair.from, pair.to))
-      .catch(() => {});
+  const surprise = () => {
+    const pair = surprisePair();
+    onTrace(pair.from, pair.to);
+  };
   return (
     <p className={`examples ${className}`}>
       <span>Try</span>

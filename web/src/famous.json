@@ -1,0 +1,393 @@
+[
+  {
+    "id": "Q937",
+    "label": "Albert Einstein",
+    "description": "German-born theoretical physicist (1879–1955)",
+    "type": "person",
+    "year": 1879,
+    "url": "https://www.wikidata.org/wiki/Q937"
+  },
+  {
+    "id": "Q935",
+    "label": "Isaac Newton",
+    "description": "English mathematician and physicist (1642–1727)",
+    "type": "person",
+    "year": 1643,
+    "url": "https://www.wikidata.org/wiki/Q935"
+  },
+  {
+    "id": "Q7186",
+    "label": "Marie Curie",
+    "description": "Polish-born French physicist and chemist (1867–1934)",
+    "type": "person",
+    "year": 1867,
+    "url": "https://www.wikidata.org/wiki/Q7186"
+  },
+  {
+    "id": "Q1035",
+    "label": "Charles Darwin",
+    "description": "English naturalist and biologist (1809–1882)",
+    "type": "person",
+    "year": 1809,
+    "url": "https://www.wikidata.org/wiki/Q1035"
+  },
+  {
+    "id": "Q307",
+    "label": "Galileo Galilei",
+    "description": "Italian polymath (1564–1642)",
+    "type": "person",
+    "year": 1564,
+    "url": "https://www.wikidata.org/wiki/Q307"
+  },
+  {
+    "id": "Q9036",
+    "label": "Nikola Tesla",
+    "description": "Serbian-American engineer and inventor (1856–1943)",
+    "type": "person",
+    "year": 1856,
+    "url": "https://www.wikidata.org/wiki/Q9036"
+  },
+  {
+    "id": "Q7251",
+    "label": "Alan Turing",
+    "description": "English computer scientist (1912–1954)",
+    "type": "person",
+    "year": 1912,
+    "url": "https://www.wikidata.org/wiki/Q7251"
+  },
+  {
+    "id": "Q17714",
+    "label": "Stephen Hawking",
+    "description": "British theoretical physicist, cosmologist and author (1942–2018)",
+    "type": "person",
+    "year": 1942,
+    "url": "https://www.wikidata.org/wiki/Q17714"
+  },
+  {
+    "id": "Q39246",
+    "label": "Richard Feynman",
+    "description": "American theoretical physicist (1918–1988)",
+    "type": "person",
+    "year": 1918,
+    "url": "https://www.wikidata.org/wiki/Q39246"
+  },
+  {
+    "id": "Q7085",
+    "label": "Niels Bohr",
+    "description": "Danish physicist (1885–1962)",
+    "type": "person",
+    "year": 1885,
+    "url": "https://www.wikidata.org/wiki/Q7085"
+  },
+  {
+    "id": "Q9021",
+    "label": "Max Planck",
+    "description": "German theoretical physicist (1858–1947)",
+    "type": "person",
+    "year": 1858,
+    "url": "https://www.wikidata.org/wiki/Q9021"
+  },
+  {
+    "id": "Q40904",
+    "label": "Werner Heisenberg",
+    "description": "German theoretical physicist and nobel prize winner (1901–1976)",
+    "type": "person",
+    "year": 1901,
+    "url": "https://www.wikidata.org/wiki/Q40904"
+  },
+  {
+    "id": "Q9130",
+    "label": "Erwin Schrödinger",
+    "description": "Austrian physicist (1887–1961)",
+    "type": "person",
+    "year": 1887,
+    "url": "https://www.wikidata.org/wiki/Q9130"
+  },
+  {
+    "id": "Q7259",
+    "label": "Ada Lovelace",
+    "description": "English mathematician (1815–1852)",
+    "type": "person",
+    "year": 1815,
+    "url": "https://www.wikidata.org/wiki/Q7259"
+  },
+  {
+    "id": "Q7474",
+    "label": "Rosalind Franklin",
+    "description": "British chemist, biophysicist, and X-ray crystallographer (1920–1958)",
+    "type": "person",
+    "year": 1920,
+    "url": "https://www.wikidata.org/wiki/Q7474"
+  },
+  {
+    "id": "Q529",
+    "label": "Louis Pasteur",
+    "description": "French chemist and microbiologist (1822–1895)",
+    "type": "person",
+    "year": 1822,
+    "url": "https://www.wikidata.org/wiki/Q529"
+  },
+  {
+    "id": "Q619",
+    "label": "Nicolaus Copernicus",
+    "description": "Polish mathematician and astronomer (1473-1543)",
+    "type": "person",
+    "year": 1473,
+    "url": "https://www.wikidata.org/wiki/Q619"
+  },
+  {
+    "id": "Q868",
+    "label": "Aristotle",
+    "description": "Greek philosopher",
+    "type": "person",
+    "year": -383,
+    "url": "https://www.wikidata.org/wiki/Q868"
+  },
+  {
+    "id": "Q6722",
+    "label": "Carl Friedrich Gauss",
+    "description": "German mathematician and physicist (1777–1855)",
+    "type": "person",
+    "year": 1777,
+    "url": "https://www.wikidata.org/wiki/Q6722"
+  },
+  {
+    "id": "Q7604",
+    "label": "Leonhard Euler",
+    "description": "Swiss mathematician, physicist, and engineer (1707–1783)",
+    "type": "person",
+    "year": 1707,
+    "url": "https://www.wikidata.org/wiki/Q7604"
+  },
+  {
+    "id": "Q8750",
+    "label": "Michael Faraday",
+    "description": "British scientist (1791–1867)",
+    "type": "person",
+    "year": 1791,
+    "url": "https://www.wikidata.org/wiki/Q8750"
+  },
+  {
+    "id": "Q9095",
+    "label": "James Clerk Maxwell",
+    "description": "Scottish physicist (1831–1879)",
+    "type": "person",
+    "year": 1831,
+    "url": "https://www.wikidata.org/wiki/Q9095"
+  },
+  {
+    "id": "Q9106",
+    "label": "Dmitri Mendeleev",
+    "description": "Russian chemist (1834–1907)",
+    "type": "person",
+    "year": 1834,
+    "url": "https://www.wikidata.org/wiki/Q9106"
+  },
+  {
+    "id": "Q48983",
+    "label": "Linus Pauling",
+    "description": "American scientist (1901–1994)",
+    "type": "person",
+    "year": 1901,
+    "url": "https://www.wikidata.org/wiki/Q48983"
+  },
+  {
+    "id": "Q410",
+    "label": "Carl Sagan",
+    "description": "American astrophysicist, cosmologist and author (1934–1996)",
+    "type": "person",
+    "year": 1934,
+    "url": "https://www.wikidata.org/wiki/Q410"
+  },
+  {
+    "id": "Q37064",
+    "label": "Alexander Fleming",
+    "description": "Scottish biologist, pharmacologist, botanist, and Nobel laureate (1881–1955)",
+    "type": "person",
+    "year": 1881,
+    "url": "https://www.wikidata.org/wiki/Q37064"
+  },
+  {
+    "id": "Q199654",
+    "label": "Barbara McClintock",
+    "description": "American scientist and cytogeneticist",
+    "type": "person",
+    "year": 1902,
+    "url": "https://www.wikidata.org/wiki/Q199654"
+  },
+  {
+    "id": "Q92760",
+    "label": "Claude Shannon",
+    "description": "American mathematician and information theorist (1916–2001)",
+    "type": "person",
+    "year": 1916,
+    "url": "https://www.wikidata.org/wiki/Q92760"
+  },
+  {
+    "id": "Q17455",
+    "label": "John von Neumann",
+    "description": "Hungarian and American mathematician and physicist (1903–1957)",
+    "type": "person",
+    "year": 1903,
+    "url": "https://www.wikidata.org/wiki/Q17455"
+  },
+  {
+    "id": "Q41390",
+    "label": "Kurt Gödel",
+    "description": "Austrian-American logician, mathematician, and philosopher of mathematics (1906–1978)",
+    "type": "person",
+    "year": 1906,
+    "url": "https://www.wikidata.org/wiki/Q41390"
+  },
+  {
+    "id": "Q7099",
+    "label": "Emmy Noether",
+    "description": "German Jewish mathematician (1882–1935)",
+    "type": "person",
+    "year": 1882,
+    "url": "https://www.wikidata.org/wiki/Q7099"
+  },
+  {
+    "id": "Q47480",
+    "label": "Paul Dirac",
+    "description": "British theoretical physicist (1902–1984)",
+    "type": "person",
+    "year": 1902,
+    "url": "https://www.wikidata.org/wiki/Q47480"
+  },
+  {
+    "id": "Q8753",
+    "label": "Enrico Fermi",
+    "description": "Italian-American physicist (1901–1954)",
+    "type": "person",
+    "year": 1901,
+    "url": "https://www.wikidata.org/wiki/Q8753"
+  },
+  {
+    "id": "Q43027",
+    "label": "Edwin Hubble",
+    "description": "American astronomer (1889–1953)",
+    "type": "person",
+    "year": 1889,
+    "url": "https://www.wikidata.org/wiki/Q43027"
+  },
+  {
+    "id": "Q9123",
+    "label": "Ernest Rutherford",
+    "description": "New Zealand physicist (1871–1937)",
+    "type": "person",
+    "year": 1871,
+    "url": "https://www.wikidata.org/wiki/Q9123"
+  },
+  {
+    "id": "Q123280",
+    "label": "Francis Crick",
+    "description": "British molecular biologist, biophysicist, neuroscientist; co-discoverer of the structure of DNA (1916–2004)",
+    "type": "person",
+    "year": 1916,
+    "url": "https://www.wikidata.org/wiki/Q123280"
+  },
+  {
+    "id": "Q43514",
+    "label": "theory of relativity",
+    "description": "two interrelated physics theories by Albert Einstein",
+    "type": "field",
+    "url": "https://www.wikidata.org/wiki/Q43514"
+  },
+  {
+    "id": "Q1063",
+    "label": "evolution",
+    "description": "change in heritable characteristics of biological populations over successive generations",
+    "type": "field",
+    "url": "https://www.wikidata.org/wiki/Q1063"
+  },
+  {
+    "id": "Q944",
+    "label": "quantum mechanics",
+    "description": "fundamental theory in physics describing the properties of nature on an atomic scale",
+    "type": "field",
+    "year": 1900,
+    "url": "https://www.wikidata.org/wiki/Q944"
+  },
+  {
+    "id": "Q10693",
+    "label": "periodic table",
+    "description": "table systematically placing elements based on atomic number and recurrent properties",
+    "type": "field",
+    "year": 1869,
+    "url": "https://www.wikidata.org/wiki/Q10693"
+  },
+  {
+    "id": "Q149972",
+    "label": "calculus",
+    "description": "branch of mathematics that works on how things change",
+    "type": "field",
+    "url": "https://www.wikidata.org/wiki/Q149972"
+  },
+  {
+    "id": "Q11412",
+    "label": "gravity",
+    "description": "fundamental interaction affecting all matter",
+    "type": "field",
+    "url": "https://www.wikidata.org/wiki/Q11412"
+  },
+  {
+    "id": "Q589",
+    "label": "black hole",
+    "description": "astronomical object so massive, that anything falling into it, including light, cannot escape its gravity",
+    "type": "field",
+    "url": "https://www.wikidata.org/wiki/Q589"
+  },
+  {
+    "id": "Q43478",
+    "label": "natural selection",
+    "description": "differential survival and reproduction of individuals in nature due to differences in phenotype; a key mechanism of evolution",
+    "type": "field",
+    "year": 1858,
+    "url": "https://www.wikidata.org/wiki/Q43478"
+  },
+  {
+    "id": "Q7950",
+    "label": "plate tectonics",
+    "description": "scientific theory that describes the large-scale motions of Earth's lithosphere",
+    "type": "field",
+    "year": 1965,
+    "url": "https://www.wikidata.org/wiki/Q7950"
+  },
+  {
+    "id": "Q11406",
+    "label": "electromagnetism",
+    "description": "branch of science concerned with the phenomena of electricity and magnetism",
+    "type": "field",
+    "url": "https://www.wikidata.org/wiki/Q11406"
+  },
+  {
+    "id": "Q21198",
+    "label": "computer science",
+    "description": "study of computation",
+    "type": "field",
+    "url": "https://www.wikidata.org/wiki/Q21198"
+  },
+  {
+    "id": "Q7162",
+    "label": "genetics",
+    "description": "science of genes, heredity, and variation in living organisms",
+    "type": "field",
+    "year": 1900,
+    "url": "https://www.wikidata.org/wiki/Q7162"
+  },
+  {
+    "id": "Q11473",
+    "label": "thermodynamics",
+    "description": "branch of physics concerned with heat, work, temperature, and thermal or internal energy",
+    "type": "field",
+    "url": "https://www.wikidata.org/wiki/Q11473"
+  },
+  {
+    "id": "Q2329",
+    "label": "chemistry",
+    "description": "branch of physical science concerned with the composition, structure and properties of matter",
+    "type": "field",
+    "url": "https://www.wikidata.org/wiki/Q2329"
+  }
+]

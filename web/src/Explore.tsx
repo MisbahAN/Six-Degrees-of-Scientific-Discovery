@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { type ApiNode, type Connection, getNode } from "./api";
-import { type ExploreNode, layoutExplore } from "./exploreLayout";
+import { type ExploreNode, layoutComb, layoutExplore } from "./exploreLayout";
 
 interface Props {
   path: ApiNode[];
@@ -14,6 +14,7 @@ export default function Explore({ path, onClose }: Props) {
   const close = useRef<HTMLButtonElement>(null);
   const [neighbours, setNeighbours] = useState<Connection[][] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [tapped, setTapped] = useState<ExploreNode | null>(null);
 
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -42,9 +43,18 @@ export default function Explore({ path, onClose }: Props) {
     const container = stage.current;
     if (!neighbours || !container) return;
     let kill: (() => void) | undefined;
-    const vertical = container.clientHeight > container.clientWidth;
-    const { nodes, edges } = layoutExplore(path, neighbours, vertical);
-    draw(container, nodes, edges).then((stop) => {
+    const { clientWidth: width, clientHeight: height } = container;
+    // Names are always shown on wide screens, where every step's column has room for one. Phones show a name on tap.
+    const comb =
+      width >= 720 && width / path.length >= minColumn ? layoutComb(path, neighbours, width, height) : null;
+    const layout = comb ?? layoutExplore(path, neighbours, height > width);
+    draw(
+      container,
+      layout.nodes,
+      layout.edges,
+      comb ? { width, height, pitch: comb.pitch } : null,
+      setTapped,
+    ).then((stop) => {
       kill = stop;
     });
     return () => kill?.();
@@ -59,6 +69,12 @@ export default function Explore({ path, onClose }: Props) {
         </button>
       </header>
       <div ref={stage} className="explore-stage" />
+      {tapped && (
+        <p className="explore-tap" role="status">
+          <b>{tapped.label}</b>
+          {tapped.phrase && <span>{tapped.phrase}</span>}
+        </p>
+      )}
       {!neighbours && !failed && <p className="explore-note">Loading neighbours…</p>}
       {failed && <p className="explore-note">Could not load the neighbours. Close and try again.</p>}
       {neighbours && (
@@ -76,17 +92,26 @@ export default function Explore({ path, onClose }: Props) {
 
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
+const minColumn = 96;
+
+interface Wide {
+  width: number;
+  height: number;
+  pitch: number;
+}
+
 async function draw(
   container: HTMLElement,
   nodes: ExploreNode[],
   edges: { from: string; to: string; onPath: boolean }[],
+  wide: Wide | null,
+  onTap: (node: ExploreNode | null) => void,
 ) {
   const [{ default: Graph }, { default: Sigma }] = await Promise.all([import("graphology"), import("sigma")]);
   const colours = {
     text: css("--text"),
     muted: css("--muted"),
     border: css("--border"),
-    bg: css("--bg"),
     start: css("--start"),
     end: css("--end"),
   };
@@ -106,8 +131,12 @@ async function draw(
             : onPath
               ? colours.text
               : colours.muted,
-      forceLabel: onPath,
     });
+  }
+  // Two hidden corner nodes make the graph exactly the size of the stage, so one unit is one pixel.
+  if (wide) {
+    graph.addNode("corner-a", { x: 0, y: 0, size: 0, hidden: true });
+    graph.addNode("corner-b", { x: wide.width, y: wide.height, size: 0, hidden: true });
   }
   for (const e of edges) {
     graph.addEdge(e.from, e.to, { size: e.onPath ? 2 : 1, color: e.onPath ? colours.text : colours.border });
@@ -119,31 +148,60 @@ async function draw(
     maxCameraRatio: 1.2,
     cameraPanBoundaries: true,
     enableCameraRotation: false,
-    labelFont: "Hanken Grotesk Variable, system-ui, sans-serif",
-    labelSize: 14,
-    labelColor: { color: colours.text },
-    labelRenderedSizeThreshold: 1000, // other labels appear only on hover or tap
-    defaultDrawNodeHover: (ctx, data, settings) => {
-      const size = settings.labelSize;
-      ctx.font = `${settings.labelWeight} ${size}px ${settings.labelFont}`;
-      const w = ctx.measureText(data.label ?? "").width + 12;
-      ctx.fillStyle = colours.bg;
-      ctx.shadowColor = "rgb(0 0 0 / 0.2)";
-      ctx.shadowBlur = 8;
-      ctx.fillRect(data.x + data.size + 4, data.y - size, w, size * 2);
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = colours.text;
-      ctx.fillText(data.label ?? "", data.x + data.size + 10, data.y + size / 3);
-    },
-    nodeReducer: (id, data) => (id === focus ? { ...data, highlighted: true, forceLabel: true } : data),
+    stagePadding: wide ? 0 : 30,
+    renderLabels: false, // names are drawn as text below, so they can wrap and never overlap a line
+    enableEdgeEvents: false,
+    defaultDrawNodeHover: () => {},
+    nodeReducer: (id, data) => (id === focus ? { ...data, highlighted: true } : data),
   });
+
+  const names = new Map<string, HTMLElement>();
+  let layer: HTMLElement | null = null;
+  if (wide) {
+    layer = document.createElement("div");
+    layer.className = "explore-names";
+    for (const n of nodes) {
+      const el = document.createElement("span");
+      el.textContent = n.label;
+      el.title = n.label;
+      el.className = n.step === null ? "neighbour" : "step";
+      layer.append(el);
+      names.set(n.id, el);
+    }
+    container.append(layer);
+  }
+  const place = () => {
+    const ratio = sigma.getCamera().ratio;
+    for (const n of nodes) {
+      const el = names.get(n.id);
+      if (!el || !wide) continue;
+      const { x, y } = sigma.graphToViewport({ x: n.x, y: n.y });
+      if (n.step === null) {
+        el.style.maxWidth = `${Math.min((wide.pitch - 28) / ratio, wide.width - x - 18)}px`;
+        el.style.transform = `translate(${x + 10}px, ${y - 10}px)`;
+      } else {
+        el.style.maxWidth = `${Math.min((wide.pitch - 24) / ratio, x - 18)}px`;
+        el.style.transform = `translate(calc(${x - 10}px - 100%), ${y + 10}px)`;
+      }
+      el.dataset.on = String(n.id === focus);
+    }
+  };
+  sigma.on("afterRender", place);
+  place();
+
+  const byId = new Map(nodes.map((n) => [n.id, n]));
   sigma.on("clickNode", ({ node }) => {
     focus = node;
+    if (!wide) onTap(byId.get(node) ?? null);
     sigma.refresh();
   });
   sigma.on("clickStage", () => {
     focus = null;
+    onTap(null);
     sigma.refresh();
   });
-  return () => sigma.kill();
+  return () => {
+    layer?.remove();
+    sigma.kill();
+  };
 }

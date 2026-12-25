@@ -68,8 +68,6 @@ export const getPath = (from: string, to: string, signal?: AbortSignal) =>
 
 export const getHealth = (signal?: AbortSignal) => getJSON<{ status: string }>("/healthz", signal);
 
-export const getSurprise = () => getJSON<{ from: ApiNode; to: ApiNode }>("/api/surprise");
-
 export const getNode = (id: string) =>
   getJSON<{ node: ApiNode; degree: number; connections: Connection[] }>(
     `/api/node/${encodeURIComponent(id)}`,

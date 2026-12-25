@@ -4,6 +4,7 @@ import { Brief } from "./Brief";
 import { Page } from "./Chrome";
 import { Examples } from "./Examples";
 import { HowItWorks } from "./HowItWorks";
+import { fetchLabels, namedStub } from "./labels";
 import { NodeDetails } from "./NodeDetails";
 import { PathStory } from "./PathStory";
 import { usePortraits } from "./portraits";
@@ -43,11 +44,25 @@ function Explorer() {
   const [selected, setSelected] = useState<ApiNode | null>(null);
   const [fresh, setFresh] = useState(false);
   const [exploring, setExploring] = useState(false);
+  const [shared, setShared] = useState<{ from: ApiNode; to: ApiNode } | null>(null);
+
+  // A shared link names both ends at once; the server's answer replaces the names when it comes.
+  const nameShared = (pair: { from: string; to: string }) => {
+    setShared(null);
+    fetchLabels([pair.from, pair.to])
+      .then((labels) => {
+        const from = labels.get(pair.from);
+        const to = labels.get(pair.to);
+        if (from && to) setShared({ from: namedStub(pair.from, from), to: namedStub(pair.to, to) });
+      })
+      .catch(() => {});
+  };
 
   const go = (from: string, to: string) => {
     setSelected(null);
     const saved = savedPathFor(from, to);
     if (saved) {
+      setShared(null);
       setFresh(false);
       show(fromSaved(saved));
     } else {
@@ -67,8 +82,10 @@ function Explorer() {
     if (!serverUp()) whenUp().catch(() => {});
     const fromUrl = () => {
       const pair = parsePair(location.search);
-      if (pair) go(pair.from, pair.to);
-      else go(start.nodes[0]?.id ?? "", start.nodes[start.nodes.length - 1]?.id ?? "");
+      if (pair) {
+        if (!savedPathFor(pair.from, pair.to)) nameShared(pair);
+        go(pair.from, pair.to);
+      } else go(start.nodes[0]?.id ?? "", start.nodes[start.nodes.length - 1]?.id ?? "");
     };
     if (initialPair && !initialSaved) fromUrl();
     addEventListener("popstate", fromUrl);
@@ -84,8 +101,19 @@ function Explorer() {
   }, [busy, cancel]);
 
   const searching = phase.name === "searching";
-  const boxFrom = searching && phase.from ? phase.from : (answer?.from ?? null);
-  const boxTo = searching && phase.to ? phase.to : (answer?.to ?? null);
+  const waiting = phase.name === "waking" || (searching && !phase.from);
+  const boxFrom =
+    searching && phase.from
+      ? phase.from
+      : waiting
+        ? (shared?.from ?? answer?.from ?? null)
+        : (answer?.from ?? shared?.from ?? null);
+  const boxTo =
+    searching && phase.to
+      ? phase.to
+      : waiting
+        ? (shared?.to ?? answer?.to ?? null)
+        : (answer?.to ?? shared?.to ?? null);
   const path = answer?.path ?? null;
   const portraits = usePortraits(path?.nodes ?? []);
 

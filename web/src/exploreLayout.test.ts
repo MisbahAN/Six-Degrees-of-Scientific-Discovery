@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ApiNode, Connection } from "./api";
-import { layoutExplore } from "./exploreLayout";
+import { layoutComb, layoutExplore } from "./exploreLayout";
 
 const node = (id: string): ApiNode => ({ id, label: id, type: "person", url: "" });
 const links = (...ids: string[]): Connection[] =>
@@ -26,5 +26,23 @@ describe("layoutExplore", () => {
     const long = Array.from({ length: 10 }, (_, i) => node(`P${i}`));
     const many = long.map((_, i) => links(...Array.from({ length: 20 }, (_, k) => `N${i}_${k}`)));
     expect(layoutExplore(long, many, true).nodes.length).toBeLessThan(100);
+  });
+});
+
+describe("layoutComb", () => {
+  const path = [node("A"), node("B")];
+  const many = [links(...Array.from({ length: 12 }, (_, k) => `a${k}`)), links("b0", "b1")];
+  const { nodes, pitch } = layoutComb(path, many, 1000, 800);
+
+  it("gives each step its own column", () => {
+    const [a, b] = nodes.filter((n) => n.step !== null);
+    expect((b?.x ?? 0) - (a?.x ?? 0)).toBeCloseTo(pitch);
+  });
+
+  it("keeps stacked dots at least 28px apart", () => {
+    const column = nodes.filter((n) => n.x === nodes[0]?.x).map((n) => n.y);
+    const sorted = [...column].sort((p, q) => p - q);
+    for (let i = 1; i < sorted.length; i++)
+      expect((sorted[i] ?? 0) - (sorted[i - 1] ?? 0)).toBeGreaterThanOrEqual(28);
   });
 });

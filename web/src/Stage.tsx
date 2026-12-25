@@ -19,6 +19,9 @@ export function Columns({ levels, closing = false }: { levels: Level[]; closing?
     { side: "end", depth: 0, reached: 1 },
     ...levels,
   ];
+  // Each side spreads over its own half, so the last two columns always meet in the middle.
+  const reach = { start: 1, end: 1 };
+  for (const l of all) reach[l.side as "start" | "end"] = Math.max(reach[l.side as "start" | "end"], l.depth);
   return (
     <div className="columns" data-closing={closing} aria-hidden="true">
       {all.map((l) => (
@@ -26,7 +29,7 @@ export function Columns({ levels, closing = false }: { levels: Level[]; closing?
           key={`${l.side}${l.depth}`}
           className="col"
           data-side={l.side}
-          style={{ "--d": l.depth } as React.CSSProperties}
+          style={{ "--f": l.depth / reach[l.side as "start" | "end"] } as React.CSSProperties}
         >
           <span className="dots">
             {Array.from({ length: dotsFor(l.reached) }, (_, i) => (
