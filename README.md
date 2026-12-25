@@ -2,6 +2,8 @@
 
 Pick two scientific ideas, discoveries or scientists and see the shortest chain of real Wikidata relations between them. The search runs live and streams hop by hop, so you watch both ends spread across the map until they meet.
 
+**Live:** https://six-degrees-of-scientific-discovery.vercel.app (backend on Render's free plan: the first search after 15 idle minutes waits about a minute for it to wake.)
+
 ![Path from Einstein to Turing](docs/img/desktop.png)
 
 <img src="docs/img/phone.png" alt="Phone layout" width="260"> <img src="docs/img/how-it-works.png" alt="How it works page" width="420">
@@ -35,6 +37,10 @@ All on an Apple M3, 8 cores, 16 GB, Go 1.27.5. Scripts and raw results are in [`
 | Load test | 1,000 simulated users, 40 s, 19,199 whole visits, 0 failed; P50 1.6 ms, P95 27 ms, P99 277 ms |
 
 The load test runs on the same machine as the server and uses simulated users, not real visitors. Random pairs are not what visitors will choose.
+
+## Deploy
+- Backend: Render free plan, from `render.yaml` (Docker; the image downloads the graph snapshot from a GitHub release). Set `ALLOW_ORIGIN` to the site address.
+- Frontend: Vercel, built with `VITE_API_URL` set to the backend address (`vercel deploy --prod` from `web/`).
 
 ## Known limits
 - Shortest chains often pass through broad fields like "physics", so some are less story-like than others. Example pairs are hand-picked.
