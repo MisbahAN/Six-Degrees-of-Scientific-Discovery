@@ -12,9 +12,9 @@ Every link is a real statement from Wikidata, like "influenced by" or "taught". 
 
 1. **Build the graph.** A Go job pulls nine kinds of links from Wikidata and saves them as one file.
 2. **Search from both ends.** The server holds the graph in memory and runs a two-sided breadth-first search. It stops when the two sides meet.
-3. **Stream it live.** Each step goes to the browser over a WebSocket, so you watch the search happen.
+3. **Stream it live.** Each round goes to the browser over a WebSocket, and the search is drawn as it grows from both ends until the two sides meet.
 
-**Built with** Go, React, TypeScript, WebSockets and sigma.js. Hosted on Render and Vercel.
+**Built with** Go, React, TypeScript, WebSockets and a canvas graph. Hosted on Render and Vercel.
 
 ## Numbers
 
