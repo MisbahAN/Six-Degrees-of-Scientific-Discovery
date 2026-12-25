@@ -181,3 +181,19 @@ func TestLevelSampleKeepsPathNodesWhenCapped(t *testing.T) {
 		t.Fatalf("got %d nodes, first %v", len(msg.Nodes), msg.Nodes[0])
 	}
 }
+
+func TestSearchWaitsForASlot(t *testing.T) {
+	_, app := chainServer(t)
+	app.slotWait = 2 * time.Second
+	for range maxSearches {
+		app.slots <- struct{}{}
+	}
+	go func() { time.Sleep(100 * time.Millisecond); app.release() }()
+	if !app.acquire(context.Background()) {
+		t.Fatal("should have got the slot that was freed")
+	}
+	app.slotWait = 50 * time.Millisecond
+	if app.acquire(context.Background()) {
+		t.Fatal("all slots are taken, want busy after the wait")
+	}
+}

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"slices"
+	"sync"
 	"testing"
 )
 
@@ -240,4 +241,44 @@ func TestAvoidsHubWhenOneHopLonger(t *testing.T) {
 	if err != nil || len(res.Path.Hops) != 3 || slices.Contains(res.Path.Nodes, h) {
 		t.Fatalf("got %+v, %v", res.Path, err)
 	}
+}
+
+// Searches that share one graph, and so its reused work space, must give the
+// same answers as searches on a fresh graph. Run with -race.
+func TestParallelSearchesMatchFreshOnes(t *testing.T) {
+	build := func() *Graph {
+		rng := rand.New(rand.NewPCG(3, 4))
+		rels := Relations()
+		b := NewBuilder()
+		const n = 300
+		for i := range n {
+			b.AddNode(Node{ID: fmt.Sprint(i)})
+		}
+		for range n * 2 {
+			a, c := rng.IntN(n), rng.IntN(n)
+			if a != c {
+				_ = b.AddEdge(fmt.Sprint(a), fmt.Sprint(c), rels[rng.IntN(len(rels))])
+			}
+		}
+		return b.Build()
+	}
+	shared := build()
+	var wg sync.WaitGroup
+	for worker := range 16 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			rng := rand.New(rand.NewPCG(uint64(worker), 9))
+			for range 100 {
+				from, to := uint32(rng.IntN(300)), uint32(rng.IntN(300))
+				got, gotErr := shared.ShortestPathAvoidingHubs(context.Background(), from, to, nil)
+				want, wantErr := build().ShortestPathAvoidingHubs(context.Background(), from, to, nil)
+				if (gotErr == nil) != (wantErr == nil) || !slices.Equal(got.Path.Nodes, want.Path.Nodes) || got.Visited != want.Visited {
+					t.Errorf("%d->%d: shared %v %v, fresh %v %v", from, to, got.Path.Nodes, gotErr, want.Path.Nodes, wantErr)
+					return
+				}
+			}
+		}()
+	}
+	wg.Wait()
 }

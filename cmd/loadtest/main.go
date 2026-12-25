@@ -110,6 +110,7 @@ func oneSearch(ctx context.Context, base string) (time.Duration, bool) {
 		return 0, false
 	}
 	defer conn.CloseNow() //nolint:errcheck
+	conn.SetReadLimit(1 << 20) // a round of 700 nodes is bigger than the 32 KB default
 	msg, _ := json.Marshal(map[string]string{"type": "search", "from": p.From.ID, "to": p.To.ID})
 	if conn.Write(ctx, websocket.MessageText, msg) != nil {
 		return 0, false

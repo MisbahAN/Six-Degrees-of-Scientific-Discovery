@@ -4,6 +4,7 @@ package graph
 import (
 	"fmt"
 	"sort"
+	"sync"
 )
 
 // NodeType is the kind of thing a node is.
@@ -93,6 +94,7 @@ type Graph struct {
 	offsets []uint32 // node i's edges are adj[offsets[i]:offsets[i+1]]
 	adj     []Neighbor
 	idToIdx map[string]uint32
+	scratch sync.Pool // *scratch: search work space, reused between searches
 }
 
 // Builder collects nodes and edges, then compacts them into a Graph.
