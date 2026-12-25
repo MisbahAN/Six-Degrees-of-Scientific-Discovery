@@ -798,6 +798,10 @@ input {
   color: var(--text);
 }
 
+.diagram-scroll {
+  overflow-x: auto;
+}
+
 .stats dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -911,5 +915,10 @@ input {
 
   .how {
     padding-top: 48px;
+  }
+
+  /* shortcut: scrolls sideways on phones so the box text stays readable */
+  .diagram svg {
+    min-width: 640px;
   }
 }
