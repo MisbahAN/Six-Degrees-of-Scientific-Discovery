@@ -27,8 +27,10 @@ export const relationWords = (phrase: string) => sentence[phrase] ?? phrase;
 // "(1879–1955)" in the description gives a lifespan; otherwise the single year we hold.
 export function years(node: ApiNode): string {
   const span = node.description?.match(/\((\d{3,4})\s*[–-]\s*(\d{3,4})?\)/);
-  if (span) return `${span[1]}–${span[2] ?? ""}`;
-  return node.year ? String(node.year) : "";
+  if (span?.[2]) return `${span[1]}–${span[2]}`;
+  if (span) return `born ${span[1]}`; // no end year: the person is alive
+  if (!node.year) return "";
+  return node.type === "person" ? `born ${node.year}` : String(node.year);
 }
 
 export function initials(label: string): string {

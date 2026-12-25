@@ -239,6 +239,61 @@
       ],
       "visited": 2166,
       "millis": 3.895
+    },
+    {
+      "nodes": [
+        {
+          "id": "Q7186",
+          "label": "Marie Curie",
+          "description": "Polish-born French physicist and chemist (1867–1934)",
+          "type": "person",
+          "year": 1867,
+          "url": "https://www.wikidata.org/wiki/Q7186"
+        },
+        {
+          "id": "Q469259",
+          "label": "Harriet Brooks",
+          "description": "Canadian nuclear physicist (1876–1933)",
+          "type": "person",
+          "year": 1876,
+          "url": "https://www.wikidata.org/wiki/Q469259"
+        },
+        {
+          "id": "Q9123",
+          "label": "Ernest Rutherford",
+          "description": "New Zealand physicist (1871–1937)",
+          "type": "person",
+          "year": 1871,
+          "url": "https://www.wikidata.org/wiki/Q9123"
+        },
+        {
+          "id": "Q7085",
+          "label": "Niels Bohr",
+          "description": "Danish physicist (1885–1962)",
+          "type": "person",
+          "year": 1885,
+          "url": "https://www.wikidata.org/wiki/Q7085"
+        }
+      ],
+      "hops": [
+        {
+          "property": "P737",
+          "phrase": "influenced",
+          "out": false
+        },
+        {
+          "property": "P184",
+          "phrase": "doctoral advisor",
+          "out": true
+        },
+        {
+          "property": "P1066",
+          "phrase": "teacher of",
+          "out": false
+        }
+      ],
+      "visited": 683,
+      "millis": 2.304
     }
   ]
 }

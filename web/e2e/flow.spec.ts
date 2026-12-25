@@ -60,6 +60,8 @@ test("explore opens a full-screen view and Escape closes it", async ({ page }) =
   await page.goto("/");
   await page.getByRole("button", { name: "Explore around this path" }).click();
   await expect(page.getByRole("dialog", { name: "Explore around this path" })).toBeVisible();
+  // focus moves in the same effect that listens for Escape, so wait for it before pressing
+  await expect(page.getByRole("button", { name: "Close" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
