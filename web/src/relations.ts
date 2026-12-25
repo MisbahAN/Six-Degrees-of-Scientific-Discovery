@@ -30,7 +30,8 @@ export function years(node: ApiNode): string {
   if (span?.[2]) return `${span[1]}–${span[2]}`;
   if (span) return `born ${span[1]}`; // no end year: the person is alive
   if (!node.year) return "";
-  const year = node.year < 0 ? `${-node.year} BC` : String(node.year);
+  // the snapshot counts astronomically (year 0 exists), so -383 is 384 BC
+  const year = node.year <= 0 ? `${1 - node.year} BC` : String(node.year);
   return node.type === "person" ? `born ${year}` : year;
 }
 
