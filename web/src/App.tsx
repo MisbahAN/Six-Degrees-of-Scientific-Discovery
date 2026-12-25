@@ -1,21 +1,19 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ApiNode, FoundPath } from "./api";
 import { Brief } from "./Brief";
 import { Page } from "./Chrome";
 import { Examples } from "./Examples";
+import { GraphView } from "./graph/GraphView";
 import { HowItWorks } from "./HowItWorks";
 import { fetchLabels, namedStub } from "./labels";
 import { NodeDetails } from "./NodeDetails";
-import { PathStory } from "./PathStory";
 import { usePortraits } from "./portraits";
+import { loadReplay } from "./replays";
 import { SearchBar } from "./SearchBar";
-import { Stage } from "./Stage";
-import { first, last, savedPathFor, savedPaths } from "./saved";
+import { first, last, savedPathFor } from "./saved";
 import { serverUp, whenUp } from "./server";
 import { pairToSearch, parsePair } from "./urlState";
 import { type Answer, useSearch } from "./useSearch";
-
-const Explore = lazy(() => import("./Explore"));
 
 export function App() {
   const [path, setPath] = useState(location.pathname);
@@ -29,50 +27,55 @@ export function App() {
   return <Page>{path === "/how-it-works" ? <HowItWorks /> : <Explorer />}</Page>;
 }
 
-const start = savedPaths[0] as FoundPath;
+// Curie to Darwin plays by itself on every page load.
+const startPair = { from: "Q7186", to: "Q1035" };
 const fromSaved = (path: FoundPath): Answer => ({
   from: first(path),
   to: last(path),
   path,
   visited: path.visited,
+  replay: null,
 });
 
 function Explorer() {
-  const initialPair = parsePair(location.search);
-  const initialSaved = initialPair ? savedPathFor(initialPair.from, initialPair.to) : start;
-  const { answer, phase, search, show, cancel } = useSearch(initialSaved ? fromSaved(initialSaved) : null);
+  const initialPair = parsePair(location.search) ?? startPair;
+  const initialSaved = savedPathFor(initialPair.from, initialPair.to);
+  const { answer, phase, play, search, show, attach, again, cancel } = useSearch(
+    initialSaved ? fromSaved(initialSaved) : null,
+  );
   const [selected, setSelected] = useState<ApiNode | null>(null);
-  const [fresh, setFresh] = useState(false);
-  const [exploring, setExploring] = useState(false);
-  const [shared, setShared] = useState<{ from: ApiNode; to: ApiNode } | null>(null);
+  const [want, setWant] = useState<{ from: ApiNode; to: ApiNode } | null>(null);
+  const latest = useRef(0);
 
   // A shared link names both ends at once; the server's answer replaces the names when it comes.
   const nameShared = (pair: { from: string; to: string }) => {
-    setShared(null);
+    setWant(null);
     fetchLabels([pair.from, pair.to])
       .then((labels) => {
         const from = labels.get(pair.from);
         const to = labels.get(pair.to);
-        if (from && to) setShared({ from: namedStub(pair.from, from), to: namedStub(pair.to, to) });
+        if (from && to) setWant({ from: namedStub(pair.from, from), to: namedStub(pair.to, to) });
       })
       .catch(() => {});
   };
 
-  const go = (from: string, to: string) => {
+  // Every search plays its picture. The saved examples bring their rounds with them and need no server.
+  const go = (from: string, to: string, instant = false) => {
     setSelected(null);
     const saved = savedPathFor(from, to);
-    if (saved) {
-      setShared(null);
-      setFresh(false);
-      show(fromSaved(saved));
-    } else {
-      setFresh(true);
-      search(from, to);
-    }
+    const id = ++latest.current;
+    if (!saved) return search(from, to, instant);
+    setWant(null);
+    const answer = fromSaved(saved);
+    show(answer, instant);
+    loadReplay(answer.from, answer.to, saved).then((replay) => {
+      if (latest.current === id) attach(replay, answer.from.id + answer.to.id);
+    });
   };
 
   const trace = (from: ApiNode, to: ApiNode) => {
     history.pushState(null, "", pairToSearch({ from: from.id, to: to.id }));
+    setWant({ from, to });
     go(from.id, to.id);
   };
 
@@ -80,16 +83,15 @@ function Explorer() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; go only closes over stable setters
   useEffect(() => {
     if (!serverUp()) whenUp().catch(() => {});
-    const fromUrl = () => {
-      const pair = parsePair(location.search);
-      if (pair) {
-        if (!savedPathFor(pair.from, pair.to)) nameShared(pair);
-        go(pair.from, pair.to);
-      } else go(start.nodes[0]?.id ?? "", start.nodes[start.nodes.length - 1]?.id ?? "");
+    const fromUrl = (instant: boolean) => {
+      const pair = parsePair(location.search) ?? startPair;
+      if (!savedPathFor(pair.from, pair.to)) nameShared(pair);
+      go(pair.from, pair.to, instant);
     };
-    if (initialPair && !initialSaved) fromUrl();
-    addEventListener("popstate", fromUrl);
-    return () => removeEventListener("popstate", fromUrl);
+    fromUrl(false);
+    const onPop = () => fromUrl(true);
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
   }, []);
 
   const busy = phase.name === "searching" || phase.name === "waking";
@@ -100,68 +102,42 @@ function Explorer() {
     return () => removeEventListener("keydown", onKey);
   }, [busy, cancel]);
 
-  const searching = phase.name === "searching";
-  const waiting = phase.name === "waking" || (searching && !phase.from);
-  const boxFrom =
-    searching && phase.from
-      ? phase.from
-      : waiting
-        ? (shared?.from ?? answer?.from ?? null)
-        : (answer?.from ?? shared?.from ?? null);
-  const boxTo =
-    searching && phase.to
-      ? phase.to
-      : waiting
-        ? (shared?.to ?? answer?.to ?? null)
-        : (answer?.to ?? shared?.to ?? null);
+  const boxFrom = busy ? (want?.from ?? answer?.from ?? null) : (answer?.from ?? want?.from ?? null);
+  const boxTo = busy ? (want?.to ?? answer?.to ?? null) : (answer?.to ?? want?.to ?? null);
   const path = answer?.path ?? null;
   const portraits = usePortraits(path?.nodes ?? []);
+  // One object per answer: a new one would restart the picture, and portraits arriving re-render this.
+  const scene = useMemo(
+    () =>
+      answer?.path && answer.replay && !busy
+        ? { replay: answer.replay, found: answer.path, visited: answer.visited }
+        : null,
+    [answer, busy],
+  );
 
   return (
     <main id="main">
-      <section className="hero wrap">
-        <h1>How are two scientific ideas connected?</h1>
-        <p className="lede">The shortest chain of real Wikidata relations between two ideas.</p>
-        <SearchBar from={boxFrom} to={boxTo} onTrace={trace} />
-        <Examples className="top" onTrace={trace} />
-      </section>
-      <section className="result wrap" aria-label="Result" data-busy={phase.name === "waking"}>
-        <div className="result-head">
+      <GraphView
+        scene={scene}
+        from={boxFrom}
+        to={boxTo}
+        playKey={play.key}
+        instant={play.instant}
+        portraits={portraits}
+        selected={selected?.id ?? null}
+        onSelect={setSelected}
+        onAgain={again}
+      >
+        <div className="hero wrap">
+          <h1>How are two scientific ideas connected?</h1>
+          <SearchBar from={boxFrom} to={boxTo} onTrace={trace} />
+          <Examples className="top" onTrace={trace} />
           <p className="status" role="status">
             <Status phase={phase} answer={answer} onRetry={(f, t) => search(f, t)} onCancel={cancel} />
           </p>
-          {!searching && path && (
-            <button type="button" className="outline" onClick={() => setExploring(true)}>
-              Explore around this path
-            </button>
-          )}
         </div>
-        {searching && <Stage from={phase.from} to={phase.to} levels={phase.levels} closing={phase.closing} />}
-        {phase.name === "waking" && !path && (
-          <div className="stage waiting">
-            <p>The server sleeps when nobody is using it, so this first search can take up to a minute.</p>
-          </div>
-        )}
-        {!searching && path && (
-          <PathStory
-            key={path.nodes.map((n) => n.id).join()}
-            path={path}
-            animate={fresh}
-            portraits={portraits}
-            selected={selected?.id ?? null}
-            onSelect={setSelected}
-          />
-        )}
-      </section>
-      <div className="wrap">
-        <Examples className="under" onTrace={trace} />
-      </div>
+      </GraphView>
       <Brief />
-      {exploring && path && (
-        <Suspense fallback={null}>
-          <Explore path={path.nodes} onClose={() => setExploring(false)} />
-        </Suspense>
-      )}
       {selected && (
         <NodeDetails
           node={selected}
@@ -209,7 +185,9 @@ function Status(props: {
       if (!answer.path)
         return `No chain connects ${answer.from.label} and ${answer.to.label} in the data we hold.`;
       const hops = answer.path.hops.length;
-      return `${hops} ${hops === 1 ? "hop" : "hops"}, ${answer.visited.toLocaleString()} ideas explored`;
+      return (
+        <span className="sr">{`${hops} ${hops === 1 ? "hop" : "hops"}, ${answer.visited.toLocaleString()} ideas explored`}</span>
+      );
     }
   }
 }

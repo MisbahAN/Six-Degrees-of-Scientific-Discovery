@@ -1,18 +1,18 @@
 import { expect, test } from "@playwright/test";
 
 // The tests run against a real Go server loaded with a tiny fixture graph.
-const path = (page: import("@playwright/test").Page) => page.getByRole("list", { name: "The path" });
+const tile = (page: import("@playwright/test").Page, name: RegExp) => page.getByRole("button", { name });
 
 test("the first screen already shows a real path", async ({ page }) => {
   await page.goto("/");
-  await expect(path(page)).toContainText("David Hume");
-  await expect(page.getByRole("status")).toContainText("3 hops");
+  await expect(tile(page, /Alexander von Humboldt/)).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("4 hops");
 });
 
 test("a shared link searches live and shows the real relations", async ({ page }) => {
   await page.goto("/?from=Q1&to=Q7251");
-  await expect(path(page)).toContainText("Saul Kripke", { timeout: 15_000 });
-  await expect(path(page)).toContainText("influenced");
+  await expect(tile(page, /Saul Kripke/)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("influenced", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("status")).toContainText("2 hops");
 });
 
@@ -28,8 +28,8 @@ test("search by typing, then trace", async ({ page }) => {
 });
 
 test("clicking a step opens its details with a source link", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /David Hume/ }).click();
+  await page.goto("/?from=Q937&to=Q7251");
+  await tile(page, /David Hume/).click();
   await expect(page.getByRole("complementary", { name: "About David Hume" })).toContainText("Wikidata Q37160");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("complementary")).toHaveCount(0);
@@ -47,7 +47,7 @@ test("double clicking Trace runs one search and ends on the answer", async ({ pa
 });
 
 test("back and forward restore the earlier pair", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?from=Q937&to=Q7251");
   await page.getByRole("button", { name: "Curie to Darwin" }).click();
   await expect(page.getByRole("status")).toContainText("4 hops");
   await page.goBack();
@@ -56,14 +56,38 @@ test("back and forward restore the earlier pair", async ({ page }) => {
   await expect(page.getByRole("status")).toContainText("4 hops");
 });
 
-test("explore opens a full-screen view and Escape closes it", async ({ page }) => {
+test.describe("with motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("Escape skips to the answer and Watch again plays it once more", async ({ page }) => {
+    await page.goto("/");
+    const again = page.getByRole("button", { name: "Watch again" });
+    await expect(page.getByText(/ideas searched/)).toBeVisible(); // the picture is playing
+    await expect(again).toBeHidden();
+    await page.keyboard.press("Escape");
+    await expect(again).toBeVisible();
+    await again.click();
+    await expect(again).toBeHidden();
+  });
+
+  test("a new search replaces the one still playing", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Einstein to Turing" }).click();
+    await page.getByRole("button", { name: "Curie to Darwin" }).click();
+    await expect(page).toHaveURL(/from=Q7186&to=Q1035/);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("status")).toContainText("4 hops");
+    await expect(tile(page, /Alexander von Humboldt/)).toBeVisible();
+    await expect(tile(page, /David Hume/)).toHaveCount(0);
+  });
+});
+
+test("how a search runs goes one round at a time", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Explore around this path" }).click();
-  await expect(page.getByRole("dialog", { name: "Explore around this path" })).toBeVisible();
-  // focus moves in the same effect that listens for Escape, so wait for it before pressing
-  await expect(page.getByRole("button", { name: "Close" })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "First round" }).click();
+  await expect(page.getByText(/^Round 1:/)).toBeVisible();
+  await page.getByRole("button", { name: "Next round" }).click();
+  await expect(page.getByText(/^Round 2:/)).toBeVisible();
 });
 
 test("how it works has its own address and the demo plays to the meeting point", async ({ page }) => {
