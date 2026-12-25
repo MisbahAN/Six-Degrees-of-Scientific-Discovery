@@ -71,14 +71,11 @@ func (g *Graph) search(ctx context.Context, from, to uint32, onLevel func(Level)
 	if from == to {
 		return Result{Path: Path{Nodes: []uint32{from}}, Visited: 1}, nil
 	}
-	n := len(g.nodes)
-	dist := [2][]int32{make([]int32, n), make([]int32, n)}
-	step := [2][]step{make([]step, n), make([]step, n)} // how each node was reached
-	for side := range dist {
-		for i := range dist[side] {
-			dist[side][i] = unseen
-		}
-	}
+	sc := g.getScratch()
+	defer g.putScratch(sc)
+	dist, step := sc.dist, sc.step
+	sc.touch(0, from)
+	sc.touch(1, to)
 	dist[0][from], dist[1][to] = 0, 0
 	frontier := [2][]uint32{{from}, {to}}
 	visited := 2
@@ -100,6 +97,7 @@ func (g *Graph) search(ctx context.Context, from, to uint32, onLevel func(Level)
 					continue
 				}
 				dist[side][h.To] = int32(depth)
+				sc.touch(side, h.To)
 				step[side][h.To] = stepOf(u, h)
 				next = append(next, h.To)
 				parents = append(parents, u)
@@ -124,6 +122,42 @@ func (g *Graph) search(ctx context.Context, from, to uint32, onLevel func(Level)
 		}
 	}
 	return Result{}, ErrNoPath
+}
+
+// scratch is the work space of one search. It is as big as the graph, so it is
+// kept between searches and only the nodes a search touched are reset.
+type scratch struct {
+	dist    [2][]int32
+	step    [2][]step // how each node was reached
+	touched [2][]uint32
+}
+
+func (sc *scratch) touch(side int, v uint32) { sc.touched[side] = append(sc.touched[side], v) }
+
+func (g *Graph) getScratch() *scratch {
+	if sc, ok := g.scratch.Get().(*scratch); ok {
+		return sc
+	}
+	n := len(g.nodes)
+	sc := &scratch{}
+	for side := range sc.dist {
+		sc.dist[side] = make([]int32, n)
+		for i := range sc.dist[side] {
+			sc.dist[side][i] = unseen
+		}
+		sc.step[side] = make([]step, n)
+	}
+	return sc
+}
+
+func (g *Graph) putScratch(sc *scratch) {
+	for side := range sc.touched {
+		for _, v := range sc.touched[side] {
+			sc.dist[side][v] = unseen
+		}
+		sc.touched[side] = sc.touched[side][:0]
+	}
+	g.scratch.Put(sc)
 }
 
 // step remembers the neighbour a node was reached from and the edge between

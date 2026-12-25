@@ -104,7 +104,7 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 		if stopSearch != nil {
 			stopSearch() // a new search replaces the one still running
 		}
-		searchCtx, cancelSearch := context.WithTimeout(ctx, s.pathTimeout)
+		searchCtx, cancelSearch := context.WithCancel(ctx)
 		stopSearch = cancelSearch
 		go s.runSearch(searchCtx, conn, req)
 	}
@@ -151,11 +151,15 @@ func (s *Server) runSearch(ctx context.Context, conn *websocket.Conn, req search
 		s.send(ctx, conn, errorMsg{"error", "no such node"})
 		return
 	}
-	if !s.acquire() {
+	if !s.acquire(ctx) {
 		s.send(ctx, conn, errorMsg{"error", "busy, try again in a moment"})
 		return
 	}
 	defer s.release()
+	// The time limit starts here, so waiting for a slot does not eat into it and
+	// the messages below can still be sent after it runs out.
+	searchCtx, stop := context.WithTimeout(ctx, s.pathTimeout)
+	defer stop()
 
 	began := time.Now()
 	sent := map[uint32]bool{from: true, to: true} // nodes the browser already has
@@ -164,7 +168,7 @@ func (s *Server) runSearch(ctx context.Context, conn *websocket.Conn, req search
 	}
 	// Find the path first, then stream the rounds, so the sample can always include the path's nodes.
 	var levels []graph.Level
-	res, err := s.g.ShortestPathAvoidingHubs(ctx, from, to, func(l graph.Level) { levels = append(levels, l) })
+	res, err := s.g.ShortestPathAvoidingHubs(searchCtx, from, to, func(l graph.Level) { levels = append(levels, l) })
 	if err != nil && !errors.Is(err, graph.ErrNoPath) {
 		if !errors.Is(err, context.Canceled) {
 			s.send(ctx, conn, errorMsg{"error", "the search took too long"})

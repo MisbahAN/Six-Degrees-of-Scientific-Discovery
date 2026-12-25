@@ -21,8 +21,8 @@ Every link is a real statement from Wikidata, like "influenced by" or "taught". 
 | | |
 |---|---|
 | Graph | 301,082 ideas, 446,225 links |
-| Median search | 370 µs |
-| Compared to a one-sided search | 16x faster on average |
+| Median search | 131 µs |
+| Compared to a one-sided search | 46x faster on average |
 | Load test | 1,000 simulated users, 0 failed searches |
 
 Measured on an Apple M3 with 16 GB, without network time. See [how it was tested](bench/README.md).

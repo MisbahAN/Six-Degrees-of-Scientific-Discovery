@@ -25,6 +25,7 @@ type Server struct {
 	meta        snapshot.Meta
 	log         *slog.Logger
 	pathTimeout time.Duration
+	slotWait    time.Duration // how long a search waits for a free slot
 	allowOrigin string
 	slots       chan struct{} // one per search running right now
 	done        chan struct{} // closed when the server is shutting down
@@ -36,24 +37,29 @@ func New(g *graph.Graph, meta snapshot.Meta, log *slog.Logger, allowOrigin strin
 	return &Server{
 		g: g, index: search.New(g), meta: meta, log: log, allowOrigin: allowOrigin,
 		pathTimeout: 5 * time.Second,
+		slotWait:    10 * time.Second,
 		slots:       make(chan struct{}, maxSearches),
 		done:        make(chan struct{}),
 	}
 }
 
 // maxSearches bounds how many searches run at once, so a crowd cannot starve the CPU.
-const maxSearches = 24 // each search holds about 30 MB while it runs; Render's free plan has 512 MB
+const maxSearches = 24 // searches reuse their work space; Render's free plan has 512 MB
 
 // Shutdown tells open WebSockets to close. Call it before http.Server.Shutdown,
 // which does not wait for hijacked connections.
 func (s *Server) Shutdown() { s.closeOnce.Do(func() { close(s.done) }) }
 
-// acquire takes a search slot, or reports that the server is busy.
-func (s *Server) acquire() bool {
+// acquire waits up to slotWait for a search slot, so a short crowd queues instead of failing.
+func (s *Server) acquire(ctx context.Context) bool {
+	timer := time.NewTimer(s.slotWait)
+	defer timer.Stop()
 	select {
 	case s.slots <- struct{}{}:
 		return true
-	default:
+	case <-timer.C:
+		return false
+	case <-ctx.Done():
 		return false
 	}
 }
@@ -171,7 +177,7 @@ func (s *Server) handlePath(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if !s.acquire() {
+	if !s.acquire(r.Context()) {
 		writeError(w, http.StatusServiceUnavailable, "busy, try again in a moment")
 		return
 	}
