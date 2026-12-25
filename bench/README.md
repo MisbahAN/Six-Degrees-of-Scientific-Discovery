@@ -12,13 +12,13 @@ Run: `go run ./cmd/bench -machine "<hardware>"` (needs `data/graph/graph.jsonl.g
 
 | | P50 | P95 | P99 | Mean |
 |---|---|---|---|---|
-| Plain | 8,316 µs | 22,317 µs | 26,379 µs | 9,244 µs |
-| Two-sided | 370 µs | 2,209 µs | 2,939 µs | 577 µs |
+| Plain | 8,442 µs | 22,266 µs | 30,981 µs | 9,382 µs |
+| Two-sided | 131 µs | 537 µs | 1,174 µs | 202 µs |
 
-Two-sided is 93.8% faster by mean and 95.5% faster at the median.
+Two-sided is 97.8% faster by mean and 98.4% faster at the median. It reuses its work space between searches instead of allocating one per search.
 
 ## Load and memory
-- Snapshot load: 610 ms. Heap after load and a GC: 61 MB.
+- Snapshot load: 710 ms. Heap after load and a GC: 61 MB.
 - Graph: 301,082 nodes, 446,225 links, version `9a0d09d30ced`.
 
 Hardware: Apple M3, 8 cores, 16 GB, macOS, Go 1.27.5.
@@ -27,8 +27,8 @@ Hardware: Apple M3, 8 cores, 16 GB, macOS, Go 1.27.5.
 Run: start the server with raised limits (`-rate 1000000 -burst 1000000`, otherwise the per-client rate limit stops a single-machine test), then `go run ./cmd/loadtest -users 1000 -duration 40s`.
 
 - 1,000 simulated users ramped up over 5 s. Each repeats: fetch a random pair, open a WebSocket, stream the search to its answer, wait 1 to 3 s.
-- 40 s run: 19,199 searches, 0 failed.
-- Time for one whole visit (pair request, socket handshake, search, answer): P50 1.6 ms, P95 27.4 ms, P99 276.5 ms.
+- 40 s run: 19,282 searches, 0 failed. Each search streams its rounds of up to 700 nodes, as the live site does.
+- Time for one whole visit (pair request, socket handshake, search, answer): P50 1.1 ms, P95 2.8 ms, P99 4.6 ms.
 - These are simulated users, not real visitors. Server and load generator shared one machine (Apple M3, 8 cores, 16 GB), so the server had less CPU than it would alone.
 - The server is local; a deployed one adds network time.
 
@@ -40,11 +40,11 @@ All on an Apple M3, 8 cores, 16 GB, Go 1.27.5, unless stated.
 | Graph | 301,082 nodes, 446,225 links (snapshot `9a0d09d30ced`) |
 | People / fields / discoveries | 160,471 / 11,825 / 128,786 |
 | Discoveries without astronomical objects | 22,015 (the other 106,771 are mostly asteroids) |
-| Snapshot load, heap after load | 610 ms, 61 MB |
-| Search, two-sided vs plain | 93.8% faster by mean, 95.5% at the median (2,000 random pairs, same machine, 0 hop mismatches) |
-| Search, mean, plain vs two-sided | 9,244 µs vs 577 µs, which is 16x |
-| Two-sided search latency | P50 370 µs, P95 2.2 ms, P99 2.9 ms |
-| Load test | 1,000 simulated users, 40 s, 19,199 whole visits, 0 failed; P50 1.6 ms, P95 27 ms, P99 277 ms |
+| Snapshot load, heap after load | 710 ms, 61 MB |
+| Search, two-sided vs plain | 97.8% faster by mean, 98.4% at the median (2,000 random pairs, same machine, 0 hop mismatches) |
+| Search, mean, plain vs two-sided | 9,382 µs vs 202 µs, which is 46x |
+| Two-sided search latency | P50 131 µs, P95 0.54 ms, P99 1.2 ms |
+| Load test | 1,000 simulated users, 40 s, 19,282 whole visits, 0 failed; P50 1.1 ms, P95 2.8 ms, P99 4.6 ms |
 
 The load test runs on the same machine as the server and uses simulated users, not real visitors. Random pairs are not what visitors will choose.
 

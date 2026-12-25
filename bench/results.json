@@ -3,22 +3,22 @@
   "nodes": 301082,
   "edges": 446225,
   "pairs": 2000,
-  "loadMillis": 609.885,
-  "heapMB": 61.174,
+  "loadMillis": 709.546,
+  "heapMB": 61.1744,
   "plain": {
-    "P50us": 8315.583,
-    "P95us": 22316.5,
-    "P99us": 26379.333,
-    "MeanUs": 9243.77
+    "P50us": 8441.709,
+    "P95us": 22265.625,
+    "P99us": 30981.416,
+    "MeanUs": 9381.776
   },
   "bidirectional": {
-    "P50us": 370.291,
-    "P95us": 2208.5,
-    "P99us": 2939.292,
-    "MeanUs": 577.32
+    "P50us": 131.459,
+    "P95us": 537.166,
+    "P99us": 1173.917,
+    "MeanUs": 201.792
   },
-  "fasterByMeanPercent": 93.75449627154289,
-  "fasterByP50Percent": 95.54702298083009,
+  "fasterByMeanPercent": 97.84910660838631,
+  "fasterByP50Percent": 98.44274423579395,
   "hopCountMismatches": 0,
-  "machine": "Apple M3, 8 cores, 16 GB, macOS, Go go1.27.5"
+  "machine": "Apple M3, 8 cores, 16 GB, macOS, Go 1.27.5"
 }

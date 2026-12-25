@@ -8,7 +8,7 @@
   "discoveries": 128786,
   "discoveriesWithoutAstronomical": 22015,
   "astronomicalObjects": 106771,
-  "searchMedianMicros": 370,
+  "searchMedianMicros": 131,
   "searchPairs": 2000,
   "machine": "Apple M3, 8 cores, 16 GB",
   "example": {
