@@ -49,18 +49,18 @@ All on an Apple M3, 8 cores, 16 GB, Go 1.27.5, unless stated.
 The load test runs on the same machine as the server and uses simulated users, not real visitors. Random pairs are not what visitors will choose.
 
 ## Web page numbers
-Measured on a production build served locally, with Lighthouse mobile and its simulated throttling. They are not from the live site over a real network.
+Measured on a production build served locally (redone 2026-12-26 for the new graph), with Lighthouse mobile and its simulated throttling. They are not from the live site over a real network.
 
 | What | Result |
 |---|---|
-| Lighthouse (performance, accessibility, best practices, SEO) | 100 / 100 / 100 / 100 |
-| Largest contentful paint | 0.8 s |
-| Cumulative layout shift | 0 |
-| First-load JavaScript | 78.6 KB gzip |
-| Search animation, fast network | about 1.1 s |
+| Lighthouse (performance, accessibility, best practices, SEO) | 96 / 100 / 100 / 100 |
+| Largest contentful paint | 2.3 s |
+| Cumulative layout shift | 0.001 |
+| First-load JavaScript | 86.5 KB gzip |
+| Frame rate while the graph plays | 60 fps; 59.7 fps with a 4x CPU slowdown (headless Chromium with GPU rasterization, 1280x800, Apple M3). 47 fps at 4x without GPU rasterization |
 
 ## Cold start on the live site
 One real measurement on 2026-12-25: the backend had been idle for more than 15 minutes. Opening a shared link showed both names after 1.8 s, the server answered its health check after 36.3 s, and the path showed after 38.9 s. This is Render's free plan, from a Mac on a home connection, one run.
 
 ## Not measured
-Frame rate. Example pairs on the site are hand-picked (five saved paths), and "Surprise me" picks from 50 well-known scientists and ideas whose 1,225 pairs were all checked to have a path.
+Frame rate on a real phone. Example pairs on the site are hand-picked (five saved paths), and "Surprise me" picks from 50 well-known scientists and ideas whose 1,225 pairs were all checked to have a path.
