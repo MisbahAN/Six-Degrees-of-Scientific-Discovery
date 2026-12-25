@@ -1,0 +1,244 @@
+{
+  "graphVersion": "9a0d09d30ced",
+  "paths": [
+    {
+      "nodes": [
+        {
+          "id": "Q937",
+          "label": "Albert Einstein",
+          "description": "German-born theoretical physicist (1879–1955)",
+          "type": "person",
+          "year": 1879,
+          "url": "https://www.wikidata.org/wiki/Q937"
+        },
+        {
+          "id": "Q37160",
+          "label": "David Hume",
+          "description": "Scottish philosopher, economist, and historian (1711-1776)",
+          "type": "person",
+          "year": 1711,
+          "url": "https://www.wikidata.org/wiki/Q37160"
+        },
+        {
+          "id": "Q298521",
+          "label": "Saul Kripke",
+          "description": "American philosopher and logician (1940–2022)",
+          "type": "person",
+          "year": 1940,
+          "url": "https://www.wikidata.org/wiki/Q298521"
+        },
+        {
+          "id": "Q7251",
+          "label": "Alan Turing",
+          "description": "English computer scientist (1912–1954)",
+          "type": "person",
+          "year": 1912,
+          "url": "https://www.wikidata.org/wiki/Q7251"
+        }
+      ],
+      "hops": [
+        {
+          "property": "P737",
+          "phrase": "influenced by",
+          "out": true
+        },
+        {
+          "property": "P737",
+          "phrase": "influenced",
+          "out": false
+        },
+        {
+          "property": "P737",
+          "phrase": "influenced by",
+          "out": true
+        }
+      ],
+      "visited": 519,
+      "millis": 19.392
+    },
+    {
+      "nodes": [
+        {
+          "id": "Q937",
+          "label": "Albert Einstein",
+          "description": "German-born theoretical physicist (1879–1955)",
+          "type": "person",
+          "year": 1879,
+          "url": "https://www.wikidata.org/wiki/Q937"
+        },
+        {
+          "id": "Q43514",
+          "label": "theory of relativity",
+          "description": "two interrelated physics theories by Albert Einstein",
+          "type": "field",
+          "url": "https://www.wikidata.org/wiki/Q43514"
+        },
+        {
+          "id": "Q3239681",
+          "label": "scientific theory",
+          "description": "explanation of some aspect of the natural world which can be tested and corroborated",
+          "type": "field",
+          "url": "https://www.wikidata.org/wiki/Q3239681"
+        },
+        {
+          "id": "Q11640129",
+          "label": "theory of evolution",
+          "description": "any scientific theory of biological evolution",
+          "type": "field",
+          "url": "https://www.wikidata.org/wiki/Q11640129"
+        },
+        {
+          "id": "Q1063",
+          "label": "evolution",
+          "description": "change in heritable characteristics of biological populations over successive generations",
+          "type": "field",
+          "url": "https://www.wikidata.org/wiki/Q1063"
+        }
+      ],
+      "hops": [
+        {
+          "property": "P61",
+          "phrase": "discovered or invented",
+          "out": false
+        },
+        {
+          "property": "P279",
+          "phrase": "kind of",
+          "out": true
+        },
+        {
+          "property": "P279",
+          "phrase": "has kind",
+          "out": false
+        },
+        {
+          "property": "P2579",
+          "phrase": "studies",
+          "out": false
+        }
+      ],
+      "visited": 1244,
+      "millis": 3.256
+    },
+    {
+      "nodes": [
+        {
+          "id": "Q7186",
+          "label": "Marie Curie",
+          "description": "Polish-born French physicist and chemist (1867–1934)",
+          "type": "person",
+          "year": 1867,
+          "url": "https://www.wikidata.org/wiki/Q7186"
+        },
+        {
+          "id": "Q2329",
+          "label": "chemistry",
+          "description": "branch of physical science concerned with the composition, structure and properties of matter",
+          "type": "field",
+          "url": "https://www.wikidata.org/wiki/Q2329"
+        },
+        {
+          "id": "Q58868",
+          "label": "Johann Wilhelm Ritter",
+          "description": "German chemist, physicist and philosopher",
+          "type": "person",
+          "year": 1776,
+          "url": "https://www.wikidata.org/wiki/Q58868"
+        },
+        {
+          "id": "Q6694",
+          "label": "Alexander von Humboldt",
+          "description": "Prussian geographer, naturalist and explorer (1769–1859)",
+          "type": "person",
+          "year": 1769,
+          "url": "https://www.wikidata.org/wiki/Q6694"
+        },
+        {
+          "id": "Q1035",
+          "label": "Charles Darwin",
+          "description": "English naturalist and biologist (1809–1882)",
+          "type": "person",
+          "year": 1809,
+          "url": "https://www.wikidata.org/wiki/Q1035"
+        }
+      ],
+      "hops": [
+        {
+          "property": "P101",
+          "phrase": "works in",
+          "out": true
+        },
+        {
+          "property": "P101",
+          "phrase": "field of",
+          "out": false
+        },
+        {
+          "property": "P1066",
+          "phrase": "student of",
+          "out": true
+        },
+        {
+          "property": "P737",
+          "phrase": "influenced",
+          "out": false
+        }
+      ],
+      "visited": 1491,
+      "millis": 2.387
+    },
+    {
+      "nodes": [
+        {
+          "id": "Q7186",
+          "label": "Marie Curie",
+          "description": "Polish-born French physicist and chemist (1867–1934)",
+          "type": "person",
+          "year": 1867,
+          "url": "https://www.wikidata.org/wiki/Q7186"
+        },
+        {
+          "id": "Q413",
+          "label": "physics",
+          "description": "study of matter and its motion, along with related concepts such as energy and force",
+          "type": "field",
+          "url": "https://www.wikidata.org/wiki/Q413"
+        },
+        {
+          "id": "Q7298951",
+          "label": "Raymond Laflamme",
+          "description": "Canadian theoretical physicist (1960–2025)",
+          "type": "person",
+          "year": 1960,
+          "url": "https://www.wikidata.org/wiki/Q7298951"
+        },
+        {
+          "id": "Q17995793",
+          "label": "quantum computing",
+          "description": "study of a model of computation",
+          "type": "field",
+          "url": "https://www.wikidata.org/wiki/Q17995793"
+        }
+      ],
+      "hops": [
+        {
+          "property": "P101",
+          "phrase": "works in",
+          "out": true
+        },
+        {
+          "property": "P101",
+          "phrase": "field of",
+          "out": false
+        },
+        {
+          "property": "P101",
+          "phrase": "works in",
+          "out": true
+        }
+      ],
+      "visited": 2166,
+      "millis": 3.895
+    }
+  ]
+}

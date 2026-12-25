@@ -1,123 +1,105 @@
-import { useEffect, useState } from "react";
-import type { ApiNode } from "./api";
-import { HeroLines, Page } from "./Chrome";
-import { GraphCanvas } from "./GraphCanvas";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { type ApiNode, type FoundPath, getPath } from "./api";
+import { Page } from "./Chrome";
 import { HowItWorks } from "./HowItWorks";
 import { NodeDetails } from "./NodeDetails";
-import { PathPanel } from "./PathPanel";
+import { PathStory } from "./PathStory";
 import { SearchBar } from "./SearchBar";
-import { Facts } from "./Stats";
-import type { Scene } from "./scene";
+import { first, last, savedPathFor, savedPaths } from "./saved";
 import { pairToSearch, parsePair } from "./urlState";
-import { useSearch } from "./useSearch";
 
 export function App() {
   const [page, setPage] = useState(location.hash);
   useEffect(() => {
     const onHash = () => {
       setPage(location.hash);
-      if (location.hash !== "#search") scrollTo(0, 0);
+      scrollTo(0, 0);
     };
     addEventListener("hashchange", onHash);
     return () => removeEventListener("hashchange", onHash);
   }, []);
-  const onHow = page === "#how-it-works";
-  return <Page onHow={onHow}>{onHow ? <HowItWorks /> : <Explorer />}</Page>;
+  return <Page>{page === "#how-it-works" ? <HowItWorks /> : <Explorer />}</Page>;
 }
 
+interface Answer {
+  from: ApiNode;
+  to: ApiNode;
+  path: FoundPath | null;
+}
+
+const start = savedPaths[0] as FoundPath;
+const startAnswer: Answer = { from: first(start), to: last(start), path: start };
+
 function Explorer() {
-  const [scene, setScene] = useState<Scene | null>(null);
-  const { state, run, reset } = useSearch(scene);
+  const [answer, setAnswer] = useState(startAnswer);
+  const [status, setStatus] = useState<"idle" | "searching" | "error">("idle");
   const [selected, setSelected] = useState<ApiNode | null>(null);
-  const [initial, setInitial] = useState<{ from: ApiNode; to: ApiNode } | null>(null);
+  const abort = useRef<AbortController | null>(null);
+
+  const show = useCallback((from: string, to: string) => {
+    abort.current?.abort();
+    setSelected(null);
+    const saved = savedPathFor(from, to);
+    if (saved) {
+      setAnswer({ from: first(saved), to: last(saved), path: saved });
+      setStatus("idle");
+      return;
+    }
+    const controller = new AbortController();
+    abort.current = controller;
+    setStatus("searching");
+    getPath(from, to, controller.signal)
+      .then((r) => {
+        setAnswer({ from: r.from, to: r.to, path: r.found ? (r as FoundPath) : null });
+        setStatus("idle");
+      })
+      .catch((err: Error) => err.name !== "AbortError" && setStatus("error"));
+  }, []);
 
   const trace = (from: ApiNode, to: ApiNode) => {
-    setSelected(null);
     history.pushState(null, "", pairToSearch({ from: from.id, to: to.id }));
-    run(from.id, to.id);
+    show(from.id, to.id);
   };
 
-  // A shared link starts its search as soon as the map is ready.
+  // A shared link and the back and forward buttons both land here.
   useEffect(() => {
-    const pair = parsePair(location.search);
-    if (scene && pair) run(pair.from, pair.to);
-  }, [scene, run]);
+    const fromUrl = () => {
+      const pair = parsePair(location.search);
+      if (pair) show(pair.from, pair.to);
+      else {
+        setAnswer(startAnswer);
+        setStatus("idle");
+      }
+    };
+    fromUrl();
+    addEventListener("popstate", fromUrl);
+    return () => removeEventListener("popstate", fromUrl);
+  }, [show]);
 
-  // The search streams the end points back; mirror them into the boxes.
-  useEffect(() => {
-    if (state.phase === "searching" || state.phase === "found" || state.phase === "no_path") {
-      setInitial((prev) =>
-        prev?.from.id === state.from.id && prev.to.id === state.to.id
-          ? prev
-          : { from: state.from, to: state.to },
-      );
-    }
-  }, [state]);
-
+  const { path } = answer;
+  const hops = path?.hops.length ?? 0;
   return (
     <main>
-      <header className="hero" id="search">
-        <HeroLines />
-        <a className="pill" href="#how-it-works">
-          <b>Live</b>
-          <span>Searches real Wikidata relations</span>
-          <i aria-hidden="true">→</i>
-        </a>
-        <h1>
-          Six degrees of <em>scientific discovery</em>
-        </h1>
+      <section className="hero wrap">
+        <h1>How are two scientific ideas connected?</h1>
         <p className="lede">
-          Pick any two ideas, discoveries or scientists. See the shortest chain of real relations that
-          connects them.
+          The shortest chain of real Wikidata relations between any two ideas or scientists.
         </p>
-        <SearchBar busy={state.phase === "searching"} initial={initial} onTrace={trace} />
-      </header>
-      <section className="window" aria-label="Map">
-        <div className="window-bar" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-          <small>constellation</small>
-        </div>
-        <div className="window-body">
-          <GraphCanvas onScene={setScene} />
-          <PathPanel
-            state={state}
-            selected={selected?.id ?? null}
-            onSelect={setSelected}
-            onRetry={() => (state.phase === "error" && initial ? trace(initial.from, initial.to) : reset())}
-          />
-          {selected && <NodeDetails node={selected} onClose={() => setSelected(null)} />}
-        </div>
+        <SearchBar busy={status === "searching"} from={answer.from} to={answer.to} onTrace={trace} />
       </section>
-      <Facts />
-      <section className="bento" aria-label="What makes it different">
-        <article>
-          <small>Sourced</small>
-          <h2>Every hop is a real statement</h2>
-          <p>
-            No guessing and no model. Each link is a Wikidata property, and every idea links back to its
-            source page.
-          </p>
-        </article>
-        <article>
-          <small>Fast</small>
-          <h2>Searched from both ends</h2>
-          <p>
-            The two sides grow towards each other, so the shortest chain turns up long before either side has
-            covered much of the graph.
-          </p>
-        </article>
-        <article>
-          <small>Visible</small>
-          <h2>Watch the search spread</h2>
-          <p>
-            The map lights up level by level as the server explores, until the two sides meet and the path
-            appears.
-          </p>
-          <a href="#how-it-works">See how it works →</a>
-        </article>
+      <section className="result wrap" aria-label="Result" data-busy={status === "searching"}>
+        <p className="status" role="status">
+          {status === "searching"
+            ? "Searching…"
+            : status === "error"
+              ? "The search failed. Try again."
+              : path
+                ? `${hops} ${hops === 1 ? "hop" : "hops"}, ${path.visited.toLocaleString()} ideas explored`
+                : `No chain connects ${answer.from.label} and ${answer.to.label} in the data we hold.`}
+        </p>
+        {path && <PathStory path={path} selected={selected?.id ?? null} onSelect={setSelected} />}
       </section>
+      {selected && <NodeDetails node={selected} onClose={() => setSelected(null)} />}
     </main>
   );
 }

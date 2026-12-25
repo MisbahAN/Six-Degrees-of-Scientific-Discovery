@@ -28,11 +28,6 @@ export interface Connection {
   source: string;
 }
 
-export interface Constellation {
-  nodes: (ApiNode & { degree: number; x: number; y: number })[];
-  edges: [number, number][];
-}
-
 export interface FoundPath {
   nodes: ApiNode[];
   hops: Hop[];
@@ -65,7 +60,13 @@ export const searchNodes = (q: string, signal?: AbortSignal) =>
     (r) => r.results,
   );
 
-export const getConstellation = () => getJSON<Constellation>("/api/constellation");
+export const getPath = (from: string, to: string, signal?: AbortSignal) =>
+  getJSON<{ found: boolean; from: ApiNode; to: ApiNode } & Partial<FoundPath>>(
+    `/api/path?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+    signal,
+  );
+
+export const getHealth = (signal?: AbortSignal) => getJSON<{ status: string }>("/healthz", signal);
 
 export const getSurprise = () => getJSON<{ from: ApiNode; to: ApiNode }>("/api/surprise");
 

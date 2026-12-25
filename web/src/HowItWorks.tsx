@@ -1,6 +1,5 @@
 import { BfsDemo } from "./BfsDemo";
 import { type Box, Diagram } from "./Diagram";
-import { Stats } from "./Stats";
 
 const pipeline: Box[] = [
   {
@@ -103,7 +102,6 @@ export function HowItWorks() {
           ]}
           height={104}
         />
-        <Stats />
       </section>
       <section>
         <h2>How it fits together</h2>
