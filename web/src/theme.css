@@ -441,15 +441,20 @@ h1 {
 }
 
 .tile.idea {
-  padding: 12px;
+  padding: 10px;
   overflow: hidden;
   background: var(--surface);
-  font-size: calc(var(--tile) * 0.145);
+  /* shrinks until the longest word fits on one line, so no word is split */
+  font-size: clamp(
+    11px,
+    calc((var(--tile) - 22px) / (var(--chars, 8) * 0.52)),
+    max(13px, calc(var(--tile) * 0.12))
+  );
   line-height: 1.15;
   font-weight: 500;
   letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  overflow-wrap: normal;
+  hyphens: none;
 }
 
 /* a ring drawn over the photo marks the two sides of the search */
@@ -491,7 +496,7 @@ h1 {
 }
 
 .tile.idea span {
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 5;
 }
 
 .caption b {
@@ -564,6 +569,15 @@ h1 {
   font-size: 13px;
 }
 
+/* when the gap is narrow the words sit above a line that always runs through */
+.story-rows[data-tight="true"] .story.row .relation span {
+  position: absolute;
+  inset: auto 0 calc(50% + 6px);
+  padding: 0;
+  background: none;
+  line-height: 1.2;
+}
+
 .story-rows[data-dense="true"] .caption b {
   font-size: 16px;
 }
@@ -580,6 +594,7 @@ h1 {
 .story.row .relation {
   font-size: 15px;
   flex: 1;
+  min-width: 0;
   position: relative;
   display: grid;
   place-items: center;
@@ -1051,6 +1066,22 @@ figcaption {
   position: relative;
   flex: 1;
   min-height: 0;
+}
+
+.cancel {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .cancel {
+    display: inline;
+    min-height: 44px;
+    margin-left: 8px;
+  }
+
+  .hint {
+    display: none;
+  }
 }
 
 .explore-names {

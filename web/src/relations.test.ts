@@ -11,7 +11,9 @@ describe("relations", () => {
   it("reads a lifespan from the description", () => {
     expect(years({ ...node, description: "physicist (1879–1955)", year: 1879 })).toBe("1879–1955");
     expect(years({ ...node, description: "Scottish philosopher (1711-1776)" })).toBe("1711–1776");
-    expect(years({ ...node, year: 1950 })).toBe("1950");
+    expect(years({ ...node, year: 1971 })).toBe("born 1971");
+    expect(years({ ...node, description: "mathematician (1934–)" })).toBe("born 1934");
+    expect(years({ ...node, type: "discovery", year: 1957 })).toBe("1957");
   });
   it("takes first and last initials", () => {
     expect(initials("Johann Wilhelm Ritter")).toBe("JR");

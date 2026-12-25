@@ -55,7 +55,7 @@ export function PathStory({ path, animate, portraits, selected, onSelect }: Prop
     );
   }
   return (
-    <div className="story-rows" data-dense={tile < 112} style={style}>
+    <div className="story-rows" data-dense={tile < 112} data-tight={gap < 120} style={style}>
       {Array.from({ length: rows }, (_, r) => {
         const first = r * perRow;
         const last = Math.min(count, first + perRow) - 1;
@@ -105,11 +105,13 @@ function Tile({ node, portrait }: { node: ApiNode; portrait?: Portrait }) {
     );
   }
   return (
-    <span className="tile idea">
+    <span className="tile idea" style={{ "--chars": longestWord(node.label) } as React.CSSProperties}>
       <span>{node.label}</span>
     </span>
   );
 }
+
+const longestWord = (label: string) => Math.max(...label.split(/\s+/).map((w) => w.length));
 
 const typeWord: Record<string, string> = {
   discovery: "discovery",
@@ -132,7 +134,7 @@ function fitRow(room: number, perRow: number): { tile: number; gap: number } | n
   const cap = maxTile[perRow] ?? 112;
   for (const minGap of [roomyGap, tightGap]) {
     const tile = Math.min(cap, Math.floor((room - (perRow - 1) * minGap) / perRow));
-    if (tile >= minTile(perRow)) return { tile, gap: Math.floor((room - perRow * tile) / (perRow - 1)) };
+    if (tile >= minTile(perRow)) return { tile, gap: (room - perRow * tile) / (perRow - 1) };
   }
   return null;
 }

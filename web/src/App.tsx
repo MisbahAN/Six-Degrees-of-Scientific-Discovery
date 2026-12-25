@@ -128,7 +128,7 @@ function Explorer() {
       <section className="result wrap" aria-label="Result" data-busy={phase.name === "waking"}>
         <div className="result-head">
           <p className="status" role="status">
-            <Status phase={phase} answer={answer} onRetry={(f, t) => search(f, t)} />
+            <Status phase={phase} answer={answer} onRetry={(f, t) => search(f, t)} onCancel={cancel} />
           </p>
           {!searching && path && (
             <button type="button" className="outline" onClick={() => setExploring(true)}>
@@ -177,13 +177,24 @@ function Status(props: {
   phase: ReturnType<typeof useSearch>["phase"];
   answer: Answer | null;
   onRetry(f: string, t: string): void;
+  onCancel(): void;
 }) {
   const { phase, answer } = props;
   switch (phase.name) {
     case "waking":
-      return "Waking the server, up to a minute. Esc cancels.";
+      return (
+        <>
+          Waking the server, up to a minute. <span className="hint">Esc cancels.</span>
+          {cancelButton(props.onCancel)}
+        </>
+      );
     case "searching":
-      return "Searching. Esc cancels.";
+      return (
+        <>
+          Searching. <span className="hint">Esc cancels.</span>
+          {cancelButton(props.onCancel)}
+        </>
+      );
     case "error":
       return (
         <>
@@ -202,3 +213,10 @@ function Status(props: {
     }
   }
 }
+
+// Phones have no Escape key, so they get a button.
+const cancelButton = (onCancel: () => void) => (
+  <button type="button" className="link cancel" onClick={onCancel}>
+    Cancel
+  </button>
+);
