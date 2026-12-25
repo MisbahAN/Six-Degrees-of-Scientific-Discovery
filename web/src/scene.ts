@@ -108,6 +108,7 @@ export class Scene {
     this.pathEdges.clear();
     const a = this.position(path[0]?.id ?? "");
     const b = this.position(path.at(-1)?.id ?? "");
+    // place every missing node before linking: mergeEdge would create an unplaced one
     for (const [i, n] of path.entries()) {
       if (!this.graph.hasNode(n.id) && a && b) {
         const t = i / (path.length - 1);
@@ -116,6 +117,8 @@ export class Scene {
           y: a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * 0.2,
         });
       }
+    }
+    for (const [i, n] of path.entries()) {
       this.graph.setNodeAttribute(n.id, "label", n.label);
       const next = path[i + 1];
       if (next) this.pathEdges.add(this.link(n.id, next.id));
