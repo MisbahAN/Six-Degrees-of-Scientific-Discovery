@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ApiNode, FoundPath } from "./api";
 import { Brief } from "./Brief";
 import { Page } from "./Chrome";
@@ -106,10 +106,14 @@ function Explorer() {
   const boxTo = busy ? (want?.to ?? answer?.to ?? null) : (answer?.to ?? want?.to ?? null);
   const path = answer?.path ?? null;
   const portraits = usePortraits(path?.nodes ?? []);
-  const scene =
-    answer?.path && answer.replay && !busy
-      ? { replay: answer.replay, found: answer.path, visited: answer.visited }
-      : null;
+  // One object per answer: a new one would restart the picture, and portraits arriving re-render this.
+  const scene = useMemo(
+    () =>
+      answer?.path && answer.replay && !busy
+        ? { replay: answer.replay, found: answer.path, visited: answer.visited }
+        : null,
+    [answer, busy],
+  );
 
   return (
     <main id="main">
