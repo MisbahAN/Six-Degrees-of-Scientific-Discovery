@@ -330,14 +330,26 @@ function capStyle(layout: Layout | null): CSSProperties | undefined {
     : { width: layout.tile + 14 };
 }
 
+const measurer = document.createElement("canvas").getContext("2d");
+
+// The largest size up to 18px at which the longest word fits the card (12px padding each side). The 8% margin covers measuring before the web font has loaded.
+export function ideaFontSize(label: string, tile: number): number {
+  if (!measurer) return 14;
+  measurer.font = "500 100px Hanken Grotesk, sans-serif";
+  const longest = Math.max(...label.split(/\s+/).map((word) => measurer.measureText(word).width));
+  return Math.max(9, Math.min(18, Math.floor(((tile - 24) / longest) * 92)));
+}
+
 // The initials are always there; a photo fades in over them.
 function Tile({ node, portrait, size }: { node: ApiNode; portrait?: Portrait; size: Layout | null }) {
   const [loaded, setLoaded] = useState(false);
   const style = size ? ({ width: size.tile, height: size.tileH } as CSSProperties) : undefined;
   if (node.type !== "person") {
-    const small = size && size.tile < 120;
     return (
-      <span className="tile idea" style={{ ...style, fontSize: small ? 14 : undefined }}>
+      <span
+        className="tile idea"
+        style={{ ...style, fontSize: size ? ideaFontSize(node.label, size.tile) : undefined }}
+      >
         {node.label}
       </span>
     );
