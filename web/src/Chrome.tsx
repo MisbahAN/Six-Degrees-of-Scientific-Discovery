@@ -36,6 +36,9 @@ export function Footer() {
 export function Page({ children }: { children: ReactNode }) {
   return (
     <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
       <Nav />
       {children}
       <Footer />

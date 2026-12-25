@@ -50,7 +50,7 @@ function Walkthrough() {
 
 export function HowItWorks() {
   return (
-    <main className="prose wrap">
+    <main id="main" className="prose wrap">
       <h1>How it works</h1>
       <p className="lede">
         There is no model and no guessing. A chain is a path through statements that people have written into

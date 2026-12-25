@@ -76,7 +76,9 @@ export function NodeSearch({ label, value, onChange }: Props) {
         aria-activedescendant={showList ? `${id}-${active}` : undefined}
         aria-autocomplete="list"
         autoComplete="off"
-        placeholder="Idea or scientist"
+        placeholder="Idea or scientist…"
+        name={label.toLowerCase()}
+        spellCheck={false}
         value={text}
         onChange={(e) => {
           typed.current = true;

@@ -92,9 +92,10 @@ function caption(node: ApiNode): string {
   return node.type === "person" ? years(node) : [typeWord[node.type], years(node)].filter(Boolean).join(", ");
 }
 
-// The biggest tile each path length reads well at, and the least room a relation needs between tiles.
+// The biggest tile each path length reads well at, and how much room a relation wants between tiles.
 const maxTile: Record<number, number> = { 2: 176, 3: 176, 4: 176, 5: 152, 6: 128 };
-const minGap = 84;
+const roomyGap = 128; // a relation fits on one line
+const tightGap = 80; // it wraps, but the path still fits one row
 const minTile = 120;
 
 // A path reads as one row only when its tiles fit the width at a readable size, shrinking as it gets
@@ -109,6 +110,7 @@ function useLayout(count: number): { row: boolean; tile: number } {
   );
   const room = Math.min(1120, width - 48);
   const cap = maxTile[count] ?? 0;
-  const tile = Math.min(cap, Math.floor((room - (count - 1) * minGap) / count));
+  const tileFor = (gap: number) => Math.min(cap, Math.floor((room - (count - 1) * gap) / count));
+  const tile = tileFor(roomyGap) >= minTile ? tileFor(roomyGap) : tileFor(tightGap);
   return tile >= minTile ? { row: true, tile } : { row: false, tile: minTile };
 }

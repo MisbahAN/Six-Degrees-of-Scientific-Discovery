@@ -90,7 +90,7 @@ function Explorer() {
   const portraits = usePortraits(path?.nodes ?? []);
 
   return (
-    <main>
+    <main id="main">
       <section className="hero wrap">
         <h1>How are two scientific ideas connected?</h1>
         <p className="lede">The shortest chain of real Wikidata relations between two ideas.</p>
