@@ -314,9 +314,17 @@ h1 {
   opacity: 0.45;
 }
 
+.result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 24px;
+}
+
 .status {
   min-height: 1.55em;
-  margin-bottom: 24px;
   font-size: 15px;
   color: var(--muted);
 }
@@ -646,11 +654,103 @@ h1 {
   }
 }
 
-/* the how it works page is rebuilt later; plain prose until then */
-.how {
+/* below the answer, and the how it works page */
+.brief {
+  margin-top: 96px;
+}
+
+h2 {
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+.brief h2 {
+  margin-bottom: 24px;
+}
+
+.brief figure,
+.walk {
+  margin: 0 0 24px;
+}
+
+.brief .columns {
+  height: 188px;
+}
+
+figcaption {
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.brief ol {
+  margin: 0 0 24px;
+  padding-left: 24px;
+  max-width: 62ch;
+}
+
+.measured {
+  max-width: 62ch;
+  color: var(--muted);
+}
+
+.measured a,
+.prose a {
+  padding-block: 12px;
+}
+
+.prose {
+  padding-top: 48px;
+}
+
+.prose > * {
   max-width: 720px;
-  margin: 48px auto 0;
-  padding-inline: 24px;
+}
+
+.prose h2 {
+  margin: 64px 0 16px;
+}
+
+.prose p,
+.prose ul {
+  margin: 0 0 16px;
+}
+
+.prose .lede {
+  margin: 12px 0 0;
+}
+
+.prose dl {
+  margin: 24px 0;
+  border-top: 1px solid var(--border);
+}
+
+.prose dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.prose .walk {
+  max-width: none;
+}
+
+.walk .columns {
+  height: 188px;
+}
+
+.walk figcaption {
+  margin-bottom: 16px;
 }
 
 .link {
@@ -720,7 +820,7 @@ h1 {
   white-space: nowrap;
 }
 
-.stage[data-closing="true"] .dots i {
+[data-closing="true"] .dots i {
   opacity: 0;
 }
 
@@ -728,7 +828,7 @@ h1 {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 16px;
+  margin-top: 28px;
   font-size: 15px;
   color: var(--muted);
 }
@@ -786,4 +886,76 @@ h1 {
   .col small {
     display: none;
   }
+}
+
+.outline {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 15px;
+  transition: transform 150ms var(--ease);
+}
+
+.outline:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .outline:hover {
+    border-color: var(--text);
+  }
+}
+
+@media (max-width: 719px) {
+  .outline {
+    min-height: 44px;
+  }
+}
+
+.explore {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  animation: rise 250ms var(--ease);
+}
+
+.explore header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--border);
+  min-height: 56px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.explore-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.explore-note {
+  position: absolute;
+  inset: 50% 0 auto;
+  text-align: center;
+  color: var(--muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

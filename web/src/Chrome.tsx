@@ -1,16 +1,20 @@
 import type { ReactNode } from "react";
+import { Link } from "./Link";
 
 const repo = "https://github.com/MisbahAN/Six-Degrees-of-Scientific-Discovery";
 
 export function Nav() {
+  const onHow = location.pathname === "/how-it-works";
   return (
     <header className="nav">
       <div className="wrap">
-        <a href="/" className="brand">
+        <Link to="/" className="brand">
           Six Degrees
-        </a>
+        </Link>
         <nav aria-label="Main">
-          <a href="#how-it-works">How it works</a>
+          <Link to="/how-it-works" current={onHow}>
+            How it works
+          </Link>
           <a href={repo}>GitHub</a>
         </nav>
       </div>

@@ -22,7 +22,7 @@ Stack: Go, React, TypeScript, Docker, Wikidata SPARQL, WebSocket BFS streaming, 
 
 ## v1 features
 1. Search two ideas with fast autocomplete.
-2. Live search: levels stream over a WebSocket (one message per BFS level, never per node). They are drawn as columns of dots, start on the left and end on the right, in at most 1.4 seconds. The answer is the path itself, shown as portraits and tiles with the relation between each step. (Redesigned 2025-12-25: the 2,500-node map is gone; neighbours of a path are an optional Explore view.)
+2. Live search: levels stream over a WebSocket (one message per BFS level, never per node). They are drawn as columns of dots, start on the left and end on the right, in at most 1.4 seconds. The answer is the path itself, shown as portraits and tiles with the relation between each step. (Redesigned 2026-12-25: the 2,500-node map is gone; neighbours of a path are an optional Explore view.)
 3. The final path stands out. Each hop names its relation in plain words.
 4. Click a node for details and sources (Wikidata link, description, year).
 5. Shareable URLs, example pairs, surprise-me.

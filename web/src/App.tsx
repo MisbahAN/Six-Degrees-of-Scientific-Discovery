@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import type { ApiNode, FoundPath } from "./api";
+import { Brief } from "./Brief";
 import { Page } from "./Chrome";
 import { HowItWorks } from "./HowItWorks";
 import { NodeDetails } from "./NodeDetails";
@@ -12,17 +13,18 @@ import { serverUp, whenUp } from "./server";
 import { pairToSearch, parsePair } from "./urlState";
 import { type Answer, useSearch } from "./useSearch";
 
+const Explore = lazy(() => import("./Explore"));
+
 export function App() {
-  const [page, setPage] = useState(location.hash);
+  const [path, setPath] = useState(location.pathname);
   useEffect(() => {
-    const onHash = () => {
-      setPage(location.hash);
-      scrollTo(0, 0);
-    };
-    addEventListener("hashchange", onHash);
-    return () => removeEventListener("hashchange", onHash);
+    if (location.hash === "#how-it-works") history.replaceState(null, "", "/how-it-works");
+    const onPop = () => setPath(location.pathname);
+    onPop();
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
   }, []);
-  return <Page>{page === "#how-it-works" ? <HowItWorks /> : <Explorer />}</Page>;
+  return <Page>{path === "/how-it-works" ? <HowItWorks /> : <Explorer />}</Page>;
 }
 
 const start = savedPaths[0] as FoundPath;
@@ -39,6 +41,7 @@ function Explorer() {
   const { answer, phase, search, show, cancel } = useSearch(initialSaved ? fromSaved(initialSaved) : null);
   const [selected, setSelected] = useState<ApiNode | null>(null);
   const [fresh, setFresh] = useState(false);
+  const [exploring, setExploring] = useState(false);
 
   const go = (from: string, to: string) => {
     setSelected(null);
@@ -95,9 +98,16 @@ function Explorer() {
         <SearchBar from={boxFrom} to={boxTo} onTrace={trace} />
       </section>
       <section className="result wrap" aria-label="Result" data-busy={phase.name === "waking"}>
-        <p className="status" role="status">
-          <Status phase={phase} answer={answer} onRetry={(f, t) => search(f, t)} />
-        </p>
+        <div className="result-head">
+          <p className="status" role="status">
+            <Status phase={phase} answer={answer} onRetry={(f, t) => search(f, t)} />
+          </p>
+          {!searching && path && (
+            <button type="button" className="outline" onClick={() => setExploring(true)}>
+              Explore around this path
+            </button>
+          )}
+        </div>
         {searching && <Stage from={phase.from} to={phase.to} levels={phase.levels} closing={phase.closing} />}
         {phase.name === "waking" && !path && <div className="stage waiting" aria-hidden="true" />}
         {!searching && path && (
@@ -111,6 +121,12 @@ function Explorer() {
           />
         )}
       </section>
+      <Brief />
+      {exploring && path && (
+        <Suspense fallback={null}>
+          <Explore path={path.nodes} onClose={() => setExploring(false)} />
+        </Suspense>
+      )}
       {selected && (
         <NodeDetails
           node={selected}

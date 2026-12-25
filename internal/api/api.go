@@ -29,8 +29,6 @@ type Server struct {
 	slots       chan struct{} // one per search running right now
 	done        chan struct{} // closed when the server is shutting down
 	closeOnce   sync.Once
-	mapOnce     sync.Once
-	mapJSON     []byte // the constellation, built on first request
 }
 
 // New prepares a Server. The search index is built here, once.
@@ -77,7 +75,6 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/path", s.handlePath)
 	mux.HandleFunc("GET /api/surprise", s.handleSurprise)
 	mux.HandleFunc("GET /api/ws", s.handleWS)
-	mux.HandleFunc("GET /api/constellation", s.handleConstellation)
 	return mux
 }
 
