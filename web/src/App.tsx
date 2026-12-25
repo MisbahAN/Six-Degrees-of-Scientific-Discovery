@@ -27,25 +27,8 @@ export function App() {
   return <Page>{path === "/how-it-works" ? <HowItWorks /> : <Explorer />}</Page>;
 }
 
-// Curie to Darwin plays by itself the first time someone visits.
+// Curie to Darwin plays by itself on every page load.
 const startPair = { from: "Q7186", to: "Q1035" };
-const seenKey = "sixdeg-seen";
-const firstVisit = () => {
-  try {
-    return !localStorage.getItem(seenKey);
-  } catch {
-    return true;
-  }
-};
-const wasFirstVisit = firstVisit(); // read once: React runs effects twice in development
-const markSeen = () => {
-  try {
-    localStorage.setItem(seenKey, "1");
-  } catch {
-    // private mode: the animation plays again next time
-  }
-};
-
 const fromSaved = (path: FoundPath): Answer => ({
   from: first(path),
   to: last(path),
@@ -105,9 +88,7 @@ function Explorer() {
       if (!savedPathFor(pair.from, pair.to)) nameShared(pair);
       go(pair.from, pair.to, instant);
     };
-    // Repeat visitors see the start pair finished; anyone arriving by a link, or the first time, watches it.
-    fromUrl(!parsePair(location.search) && !wasFirstVisit);
-    markSeen();
+    fromUrl(false);
     const onPop = () => fromUrl(true);
     addEventListener("popstate", onPop);
     return () => removeEventListener("popstate", onPop);

@@ -178,7 +178,8 @@ export function layoutGraph(replay: Replay, view: View): Layout {
 
   // Timing. Rounds play in the order the server ran them, and get quicker so any search fits.
   const rounds = lv.length;
-  const gapMs = Math.min(620, 2500 / Math.max(1, rounds));
+  // The explainer steps through the rounds by hand, so each one gets time to be read.
+  const gapMs = view.compact ? 1400 : Math.min(620, 2500 / Math.max(1, rounds));
   const startAt: Record<string, number> = {};
   const birth = new Float32Array(count);
   lv.forEach(([side, depth], k) => {
@@ -242,3 +243,6 @@ export function layoutGraph(replay: Replay, view: View): Layout {
     py: new Float32Array(P),
   };
 }
+
+// The time at which step k of a hand-stepped replay is shown: round k has begun, round k + 1 has not.
+export const roundStepTime = (layout: Layout, k: number) => 350 + k * layout.gapMs - 1;

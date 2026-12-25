@@ -3,7 +3,7 @@ import type { ApiNode, FoundPath } from "../api";
 import { loadReplay } from "../replays";
 import { savedPathFor } from "../saved";
 import { endsReplay } from "./ends";
-import { layoutGraph } from "./layout";
+import { layoutGraph, roundStepTime } from "./layout";
 import { draw } from "./paint";
 import type { Replay } from "./replay";
 import { prefersCalm, useFrames } from "./useFrames";
@@ -49,11 +49,7 @@ export function RoundsDemo() {
   const rounds = shown.lv.length;
   // The clock time at which round k has landed; the last step is the moment the two sides touch.
   const timeFor = (k: number) =>
-    !layout || k === 0
-      ? 0
-      : k > rounds
-        ? layout.meetAt + 700
-        : 350 + k * layout.gapMs + layout.gapMs * 0.6 + 700;
+    !layout || k === 0 ? 0 : k > rounds ? layout.meetAt + 700 : roundStepTime(layout, k);
 
   const go = (k: number) => {
     const c = clock.current;

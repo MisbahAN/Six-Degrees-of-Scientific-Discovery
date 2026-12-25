@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { layoutGraph } from "./layout";
+import { layoutGraph, roundStepTime } from "./layout";
 import { buildReplay, type LevelMessage } from "./replay";
 
 const person = (id: string) => ({ id, label: id, type: "person" as const, url: "" });
@@ -35,4 +35,16 @@ test("the layout puts every path node in a row and the clouds on their anchors",
   expect(layout.end).toBeGreaterThan(layout.poseAt);
   expect(layout.anchor[replay.n.findIndex((n) => n[0] === "X")]).toBe(0);
   expect(layout.anchor[replay.n.findIndex((n) => n[0] === "Y")]).toBe(2);
+});
+
+test("at each step of the explainer no later round has been born", () => {
+  const replay = buildReplay(person("A"), person("B"), levels, found);
+  const layout = layoutGraph(replay, { W: 1200, minH: 460, top: 0, compact: true });
+  replay.lv.forEach((_, k) => {
+    const t = roundStepTime(layout, k + 1);
+    replay.n.forEach((node, i) => {
+      const round = replay.lv.findIndex(([side, depth]) => side === node[4] && depth === node[5]);
+      if (round > k) expect(layout.birth[i]).toBeGreaterThan(t);
+    });
+  });
 });
