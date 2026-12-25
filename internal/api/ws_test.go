@@ -159,8 +159,25 @@ func TestLevelSampleOnlyHasKnownParents(t *testing.T) {
 	to, _ := app.g.Index("Q2")
 	sent := map[uint32]bool{from: true}
 	level := graph.Level{FromStart: true, Depth: 1, Reached: []uint32{to, 5}, Parents: []uint32{from, 7}}
-	msg := app.levelMessage(level, sent)
+	msg := app.levelMessage(level, sent, nil)
 	if msg.Reached != 2 || len(msg.Nodes) != 1 || msg.Nodes[0].ID != "Q2" || msg.Nodes[0].Parent != "Q1" {
 		t.Fatalf("msg = %+v", msg)
+	}
+}
+
+func TestLevelSampleKeepsPathNodesWhenCapped(t *testing.T) {
+	_, app := chainServer(t)
+	from, _ := app.g.Index("Q1")
+	to, _ := app.g.Index("Q2")
+	reached := make([]uint32, 0, maxNodesPerLevel+1)
+	parents := make([]uint32, 0, maxNodesPerLevel+1)
+	for i := 0; i <= maxNodesPerLevel; i++ {
+		reached = append(reached, to)
+		parents = append(parents, from)
+	}
+	level := graph.Level{FromStart: true, Depth: 1, Reached: reached, Parents: parents}
+	msg := app.levelMessage(level, map[uint32]bool{from: true}, map[uint32]bool{to: true})
+	if len(msg.Nodes) != maxNodesPerLevel || msg.Nodes[0].ID != "Q2" {
+		t.Fatalf("got %d nodes, first %v", len(msg.Nodes), msg.Nodes[0])
 	}
 }

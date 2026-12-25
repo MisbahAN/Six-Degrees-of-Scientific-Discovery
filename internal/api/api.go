@@ -42,7 +42,7 @@ func New(g *graph.Graph, meta snapshot.Meta, log *slog.Logger, allowOrigin strin
 }
 
 // maxSearches bounds how many searches run at once, so a crowd cannot starve the CPU.
-const maxSearches = 256
+const maxSearches = 24 // each search holds about 30 MB while it runs; Render's free plan has 512 MB
 
 // Shutdown tells open WebSockets to close. Call it before http.Server.Shutdown,
 // which does not wait for hijacked connections.
