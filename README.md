@@ -1,19 +1,19 @@
 # Six Degrees of Scientific Discovery
 
-Pick two scientific ideas, discoveries or scientists and see the shortest chain of real Wikidata relations between them. The search runs live and streams hop by hop, so you watch both ends spread across the map until they meet.
+Pick two scientific ideas, discoveries or scientists and see the shortest chain of real Wikidata relations between them. The search runs live and streams hop by hop, and the answer is the path itself: a portrait for each person, the relation in plain words between them.
 
 **Live:** https://six-degrees-of-scientific-discovery.vercel.app (backend on Render's free plan: the first search after 15 idle minutes waits about a minute for it to wake.)
 
 ![Path from Einstein to Turing](docs/img/desktop.png)
 
-<img src="docs/img/phone.png" alt="Phone layout" width="260"> <img src="docs/img/how-it-works.png" alt="How it works page" width="420">
+<img src="docs/img/phone.png" alt="Phone layout" width="260"> <img src="docs/img/how-it-works.png" alt="A seven step path" width="420">
 
 ## How it works
 - **Data:** a build step queries Wikidata SPARQL (worker pool, paging, rate limit, retries, cache) for nine real properties: student of, influenced by, field of work, part of, and others. It writes a versioned, gzipped snapshot.
 - **Graph:** the server loads the snapshot into a compact in-memory graph. Links keep their real direction; search treats them as two-way.
 - **Search:** two-sided breadth-first search, expanding the smaller side one level at a time. Checked against a plain one-sided search in tests.
 - **API:** REST for search, details and examples. A WebSocket sends one message per level, sampled, so the whole graph is never sent.
-- **Web:** React, TypeScript and sigma.js. A "How it works" page in the app explains each step with live numbers.
+- **Web:** React and TypeScript, with sigma.js loaded only for the optional Explore view. A "How it works" page in the app explains each step with live numbers.
 
 ## Run it
 ```bash
