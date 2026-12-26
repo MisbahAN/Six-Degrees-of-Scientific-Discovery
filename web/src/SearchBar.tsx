@@ -50,7 +50,7 @@ export function SearchBar({ from: startFrom, to: startTo, onTrace }: Props) {
         </button>
         <NodeSearch label="To" value={to} onChange={setTo} />
         <button type="submit" className="trace" disabled={!from || !to}>
-          Trace
+          Run BFS
         </button>
       </form>
     </div>
