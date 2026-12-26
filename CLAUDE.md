@@ -1,6 +1,6 @@
 # Six Degrees of Scientific Discovery
 
-Pick two scientific ideas, discoveries or scientists and see the shortest chain of real Wikidata relations between them. Go backend, React + TypeScript frontend. Scope and decisions: `docs/SCOPE.md`. Progress: `docs/PROGRESS.md`.
+Pick two scientific ideas, discoveries or scientists and see the shortest chain of real Wikidata relations between them. Go backend, React + TypeScript frontend. Scope and decisions: `docs/SCOPE.md`.
 
 @CONVENTIONS.md
 
@@ -12,7 +12,6 @@ Pick two scientific ideas, discoveries or scientists and see the shortest chain 
 - PR body follows `.github/pull_request_template.md`.
 - Tests never hit the network. Use recorded fixtures.
 - Every number in the README or on the site is measured, with hardware and setup stated. Never round up or cherry-pick.
-- The repo stays private until Misbah says to launch.
 
 ## Commands
 - Check everything (Go and web): `make check`. Run `make hooks` once per clone so it runs before every push.

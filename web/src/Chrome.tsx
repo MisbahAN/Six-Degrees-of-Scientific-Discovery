@@ -3,7 +3,7 @@ import { Link } from "./Link";
 
 const repo = "https://github.com/MisbahAN/Six-Degrees-of-Scientific-Discovery";
 
-export function Nav() {
+function Nav() {
   const onHow = location.pathname === "/how-it-works";
   return (
     <header className="nav">
@@ -22,7 +22,7 @@ export function Nav() {
   );
 }
 
-export function Footer() {
+function Footer() {
   return (
     <footer className="footer">
       <div className="wrap">

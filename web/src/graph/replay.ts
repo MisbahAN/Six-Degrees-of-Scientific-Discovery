@@ -1,13 +1,13 @@
 import type { ApiNode, FoundPath, LevelNode, NodeType } from "../api";
 
 // A search as the server ran it, in the compact shape saved for the examples.
-export type Side = 0 | 1;
+type Side = 0 | 1;
 export type Kind = 0 | 1 | 2 | 3; // person, field, discovery, astronomical object
 
 // [id, label, kind, parent index or -1, side, depth]
-export type ReplayNode = [string, string, Kind, number, Side, number];
+type ReplayNode = [string, string, Kind, number, Side, number];
 // [side, depth, nodes reached that round]
-export type Round = [Side, number, number];
+type Round = [Side, number, number];
 
 export interface Replay {
   n: ReplayNode[];

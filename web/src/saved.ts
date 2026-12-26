@@ -1,9 +1,7 @@
 import type { ApiNode, FoundPath } from "./api";
 import data from "./savedPaths.json";
 
-// Real search results, saved at build time from the graph version below, so the example pairs
-// show instantly and need no server.
-export const graphVersion: string = data.graphVersion;
+// Real search results saved ahead of time, so the example pairs show instantly and need no server.
 export const savedPaths = data.paths as FoundPath[];
 
 export const first = (path: FoundPath): ApiNode => path.nodes[0] as ApiNode;

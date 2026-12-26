@@ -17,7 +17,7 @@ import { draw, pick, place, tally } from "./paint";
 import type { Replay } from "./replay";
 import { prefersCalm, useFrames } from "./useFrames";
 
-export interface Scene {
+interface Scene {
   replay: Replay;
   found: FoundPath;
   visited: number;
@@ -340,7 +340,7 @@ const measurer = document.createElement("canvas").getContext("2d");
 
 // One text size for all idea cards in a row: the largest from 11 to 14px at which every word fits a card
 // (12px padding each side). The 8% margin covers measuring before the web font has loaded.
-export function ideaFontSize(labels: string[], tile: number): number {
+function ideaFontSize(labels: string[], tile: number): number {
   if (!measurer) return 12;
   measurer.font = "500 100px Hanken Grotesk, sans-serif";
   const longest = Math.max(

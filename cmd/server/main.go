@@ -18,7 +18,7 @@ import (
 
 func main() {
 	file := flag.String("snapshot", "data/graph/graph.jsonl.gz", "graph snapshot written by cmd/build")
-	addr := flag.String("addr", ":"+envOr("PORT", "8080"), "address to listen on (Cloud Run sets PORT)")
+	addr := flag.String("addr", ":"+envOr("PORT", "8080"), "address to listen on (Render sets PORT)")
 	origin := flag.String("allow-origin", envOr("ALLOW_ORIGIN", "http://localhost:5173"), "browser origin allowed to call the API")
 	rate := flag.Float64("rate", 20, "requests a second allowed per client")
 	burst := flag.Int("burst", 40, "requests a client may send at once")

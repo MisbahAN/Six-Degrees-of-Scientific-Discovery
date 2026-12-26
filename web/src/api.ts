@@ -9,7 +9,7 @@ export interface ApiNode {
   url: string;
 }
 
-export interface Hop {
+interface Hop {
   property: string;
   phrase: string;
   out: boolean;
@@ -58,12 +58,6 @@ async function getJSON<T>(path: string, signal?: AbortSignal): Promise<T> {
 export const searchNodes = (q: string, signal?: AbortSignal) =>
   getJSON<{ results: ApiNode[] }>(`/api/search?q=${encodeURIComponent(q)}&limit=8`, signal).then(
     (r) => r.results,
-  );
-
-export const getPath = (from: string, to: string, signal?: AbortSignal) =>
-  getJSON<{ found: boolean; from: ApiNode; to: ApiNode } & Partial<FoundPath>>(
-    `/api/path?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
-    signal,
   );
 
 export const getNode = (id: string) =>

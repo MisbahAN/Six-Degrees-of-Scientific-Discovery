@@ -3,7 +3,7 @@ import type { Replay } from "./replay";
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
-export const hash = (i: number) => {
+const hash = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };

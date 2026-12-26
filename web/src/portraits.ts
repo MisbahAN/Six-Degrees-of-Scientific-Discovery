@@ -73,7 +73,7 @@ async function getJSON<T>(url: string): Promise<T> {
 }
 
 // loadPortraits asks Wikidata for each person's image (P18) and Commons for its licence, once for the whole path. Any failure or slow reply just means no photo.
-export async function loadPortraits(ids: string[]): Promise<Map<string, Portrait>> {
+async function loadPortraits(ids: string[]): Promise<Map<string, Portrait>> {
   const wanted = ids.filter((id) => !cache.has(id));
   if (wanted.length > 0) {
     try {
