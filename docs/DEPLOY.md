@@ -1,6 +1,6 @@
 # Deploy
 
-The live site is the frontend on Vercel and the backend on Render's free plan. The backend sleeps after 15 idle minutes, so the first search after that waits for it to wake. The `keepalive` GitHub Action requests `/api/meta` every 10 minutes, around the clock, to stop that. It has a manual "Run workflow" button, retries twice, and only warns when it fails, so it sends no failure email.
+The live site is the frontend on Vercel and the backend on Render's free plan. The backend sleeps after 15 idle minutes, so the first search after that waits for it to wake. [UptimeRobot](https://uptimerobot.com) checks `/api/meta` every 5 minutes, which also keeps it awake.
 
 ## Backend (Render)
 - Free plan, from `render.yaml`. It builds the `Dockerfile`, which downloads the graph snapshot from the GitHub release `snapshot-9a0d09d30ced`.
@@ -23,7 +23,6 @@ vercel deploy --prod --build-env VITE_API_URL=https://six-degrees-of-scientific-
 `make hooks` runs `make check` (Go lint, race tests and the web checks) before every push.
 
 ## Keeping the server awake
-- Workflow: `.github/workflows/keepalive.yml`, cron `*/10 * * * *` (GitHub may run it a few minutes late) plus a manual run button.
+- Add an HTTP(s) monitor in [UptimeRobot](https://uptimerobot.com) for `https://six-degrees-of-scientific-discovery.onrender.com/api/meta`, checking every 5 minutes.
 - Running all day uses about 744 of the free plan's 750 instance hours in a 31-day month, so it fits, with no room for a second free service on the same account.
-- GitHub turns scheduled workflows off after 60 days without repository activity; run it by hand from the Actions tab to turn it back on.
-- The job asks `/api/meta`, never `/healthz` (content blockers drop health paths). Render still uses `/healthz` for its own check.
+- Monitor `/api/meta`, never `/healthz` (content blockers drop health paths). Render still uses `/healthz` for its own check.

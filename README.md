@@ -6,7 +6,13 @@ Pick two scientists or ideas and see the shortest chain of real links between th
 
 ![Marie Curie to Niels Bohr in three steps](docs/img/demo.gif)
 
-Every link is a real statement from Wikidata, like "influenced by" or "taught". There's no AI and no guessing. A scheduled job pings the server every 10 minutes to keep it awake, but if it ever sleeps the first search can take up to a minute.
+## Why I built it
+
+It started with a Veritasium video, [Can you really reach anyone in 6 steps?](https://www.youtube.com/watch?v=CYlon2tvywA). It shows how any two people can be linked through about six others. I wanted to see if that holds for scientific discoveries too.
+
+I tried 1,000 random pairs of well-known names, and 82.1% connected in six steps or fewer. See [how it was measured](bench/README.md#six-steps).
+
+Every link is a real statement from Wikidata, like "influenced by" or "taught". There's no AI and no guessing. [UptimeRobot](https://uptimerobot.com) checks the server every 5 minutes, which also keeps it awake.
 
 ## How it works
 

@@ -32,6 +32,15 @@ Run: start the server with raised limits (`-rate 1000000 -burst 1000000`, otherw
 - These are simulated users, not real visitors. Server and load generator shared one machine (Apple M3, 8 cores, 16 GB), so the server had less CPU than it would alone.
 - The server is local; a deployed one adds network time.
 
+## Six steps
+Run: `go run ./cmd/reach` (needs `data/graph/graph.jsonl.gz` and `web/public/names.json`).
+
+- Picks 1,000 random pairs, with a seeded generator, from the 5,000 well-known names the site suggests offline, then finds the shortest path between each pair on the full graph (301,082 nodes).
+- Seed 1: 961 of the 1,000 pairs connect at all, and 821 (82.1%) connect in 6 steps or fewer. The longest path was 12 steps. Pairs with no path count as not connected.
+- Seeds 2 and 3 gave 80.5% and 82.9%, so the figure moves by about a point between samples.
+- This is the shortest path in steps, not the hub-avoiding path the site prefers, which can be one step longer.
+- The names are ranked by Wikipedia languages, so they are the famous end of the graph. Random nodes would score lower.
+
 ## Numbers moved from the README
 All on an Apple M3, 8 cores, 16 GB, Go 1.27.5, unless stated.
 
