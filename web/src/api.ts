@@ -66,15 +66,13 @@ export const getPath = (from: string, to: string, signal?: AbortSignal) =>
     signal,
   );
 
-export const getHealth = (signal?: AbortSignal) => getJSON<{ status: string }>("/healthz", signal);
-
 export const getNode = (id: string) =>
   getJSON<{ node: ApiNode; degree: number; connections: Connection[] }>(
     `/api/node/${encodeURIComponent(id)}`,
   );
 
-export const getMeta = () =>
-  getJSON<{ version: string; builtAt: string; stats: Record<string, unknown> }>("/api/meta");
+export const getMeta = (signal?: AbortSignal) =>
+  getJSON<{ version: string; builtAt: string; stats: Record<string, unknown> }>("/api/meta", signal);
 
 export interface SearchHandle {
   close(): void;
