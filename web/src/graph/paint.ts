@@ -8,7 +8,7 @@ const RGB: [number, number, number][] = [
   [115, 152, 255],
   [255, 125, 102],
 ];
-export const background = "11,12,15";
+const background = "11,12,15";
 
 // One soft dot per colour, drawn once and stamped thousands of times.
 function sprite(r: number, g: number, b: number, soft: boolean): HTMLCanvasElement {

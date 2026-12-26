@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 // Pages are real addresses. Moving between them is a history push plus a popstate, so the back and
 // forward buttons and a plain reload behave the same way.
-export function navigate(to: string) {
+function navigate(to: string) {
   history.pushState(null, "", to);
   dispatchEvent(new PopStateEvent("popstate"));
   scrollTo(0, 0);

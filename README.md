@@ -8,7 +8,7 @@ Pick two scientists or ideas and see the shortest chain of real links between th
 
 ## Why I built it
 
-It started with a Veritasium video, [Can you really reach anyone in 6 steps?](https://www.youtube.com/watch?v=CYlon2tvywA). It shows how any two people can be linked through about six others. I wanted to see if that holds for scientific discoveries too.
+It started with two Veritasium videos, [Can you really reach anyone in 6 steps?](https://www.youtube.com/watch?v=CYlon2tvywA) and [The Science of Six Degrees of Separation](https://www.youtube.com/watch?v=TcxZSmzPw8k). They show how any two people can be linked through about six others. I wanted to see if that holds for scientific discoveries too.
 
 I tried 1,000 random pairs of well-known names, and 82.1% connected in six steps or fewer. See [how it was measured](bench/README.md#six-steps).
 
