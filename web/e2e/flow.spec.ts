@@ -35,6 +35,17 @@ test("clicking a step opens its details with a source link", async ({ page }) =>
   await expect(page.getByRole("complementary")).toHaveCount(0);
 });
 
+test("a content blocker that drops health checks does not stop a search", async ({ page }) => {
+  // The fixture has no Isaac Newton or penicillin, so this uses its Einstein to Turing path.
+  const urls: string[] = [];
+  page.on("request", (req) => urls.push(req.url()));
+  await page.route("**/healthz", (route) => route.abort());
+  await page.goto("/?from=Q937&to=Q7251");
+  await expect(page.getByRole("status")).toContainText("3 hops", { timeout: 15_000 });
+  const path = (url: string) => new URL(url).pathname;
+  expect(urls.map(path).filter((p) => /health|ads|track|analytics/i.test(p))).toEqual([]);
+});
+
 test("unconnected ideas say so", async ({ page }) => {
   await page.goto("/?from=Q3&to=Q937");
   await expect(page.getByRole("status")).toContainText("No chain connects", { timeout: 15_000 });
