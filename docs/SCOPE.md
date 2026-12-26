@@ -70,4 +70,4 @@ If a target is missed, the README states the real number.
 - 2026-12-23: Module path `github.com/MisbahAN/Six-Degrees-of-Scientific-Discovery`. Layout follows `once`: `cmd/`, `internal/`, `web/`.
 - 2026-12-23: Initial commit goes straight to `main` because an empty repo cannot hold a PR. Everything after goes through PRs.
 - 2026-12-25: Site redesigned around the path as the hero. First screen shows a saved real path (`web/src/savedPaths.json`, from graph 9a0d09d30ced) so it needs no server. One font (Hanken Grotesk), black and white, blue and red only for the two sides of a search.
-- 2026-12-26: Site is dark only. How it works reuses the homepage round-by-round graph. Share image is `web/public/og-graph.png` (new name so link previews refresh).
+- 2026-12-26: Site is dark only. How it works reuses the homepage round-by-round graph. Share image is `web/public/og-share.png` (new name so link previews refresh).
