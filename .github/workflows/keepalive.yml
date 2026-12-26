@@ -1,0 +1,25 @@
+name: keepalive
+
+# Render's free plan sleeps after 15 idle minutes. A request every 10 minutes keeps the server awake.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request /api/meta
+        run: |
+          # A sleeping server can take about a minute to answer, so each try waits up to 90 s.
+          # Two retries. A run that still fails only warns, so no failure email is sent.
+          if curl --silent --show-error --fail --max-time 90 --retry 2 --retry-delay 20 --retry-all-errors \
+            --output /dev/null https://six-degrees-of-scientific-discovery.onrender.com/api/meta; then
+            echo "Server answered."
+          else
+            echo "::warning::The server did not answer after 3 tries."
+          fi

@@ -6,7 +6,7 @@ Pick two scientists or ideas and see the shortest chain of real links between th
 
 ![Marie Curie to Niels Bohr in three steps](docs/img/demo.gif)
 
-Every link is a real statement from Wikidata, like "influenced by" or "taught". There's no AI and no guessing. The server sleeps when it's idle, so the first search can take up to a minute.
+Every link is a real statement from Wikidata, like "influenced by" or "taught". There's no AI and no guessing. A scheduled job pings the server every 10 minutes to keep it awake, but if it ever sleeps the first search can take up to a minute.
 
 ## How it works
 
