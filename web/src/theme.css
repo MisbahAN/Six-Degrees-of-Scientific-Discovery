@@ -223,6 +223,13 @@ h1 {
   background: var(--surface);
 }
 
+.options .note {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .options small {
   color: var(--muted);
   font-size: 13px;
