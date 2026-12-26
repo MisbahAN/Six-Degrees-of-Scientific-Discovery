@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-// The tests run against a real Go server loaded with a tiny fixture graph.
+// The tests run against a real Go server loaded with a tiny fixture graph. The stored names are the real
+// graph's, with ids this fixture does not have, so these tests leave them out and use the server's suggestions.
+test.beforeEach(({ page }) => page.route("**/names.json", (route) => route.abort()));
+
 const tile = (page: import("@playwright/test").Page, name: RegExp) => page.getByRole("button", { name });
 
 test("the first screen already shows a real path", async ({ page }) => {
