@@ -240,6 +240,12 @@ export function GraphView({
   const found = scene?.found;
   const last = (found?.nodes.length ?? 1) - 1;
   const list = found?.nodes ?? [];
+  const ideaSize = layout
+    ? ideaFontSize(
+        list.filter((n) => n.type !== "person").map((n) => n.label),
+        layout.tile,
+      )
+    : undefined;
   return (
     <section
       ref={section}
@@ -287,7 +293,7 @@ export function GraphView({
               aria-pressed={selected === node.id}
               onClick={() => onSelect(node)}
             >
-              <Tile node={node} portrait={portraits.get(node.id)} size={layout} />
+              <Tile node={node} portrait={portraits.get(node.id)} size={layout} ideaSize={ideaSize} />
               <span className="cap" data-vertical={layout?.vertical} style={capStyle(layout)}>
                 {node.type === "person" && <b>{node.label}</b>}
                 <small>{caption(node)}</small>
@@ -332,24 +338,35 @@ function capStyle(layout: Layout | null): CSSProperties | undefined {
 
 const measurer = document.createElement("canvas").getContext("2d");
 
-// The largest size up to 18px at which the longest word fits the card (12px padding each side). The 8% margin covers measuring before the web font has loaded.
-export function ideaFontSize(label: string, tile: number): number {
-  if (!measurer) return 14;
+// One text size for all idea cards in a row: the largest from 11 to 14px at which every word fits a card
+// (12px padding each side). The 8% margin covers measuring before the web font has loaded.
+export function ideaFontSize(labels: string[], tile: number): number {
+  if (!measurer) return 12;
   measurer.font = "500 100px Hanken Grotesk, sans-serif";
-  const longest = Math.max(...label.split(/\s+/).map((word) => measurer.measureText(word).width));
-  return Math.max(9, Math.min(18, Math.floor(((tile - 24) / longest) * 92)));
+  const longest = Math.max(
+    1,
+    ...labels.flatMap((label) => label.split(/\s+/).map((w) => measurer.measureText(w).width)),
+  );
+  return Math.max(11, Math.min(14, Math.floor(((tile - 24) / longest) * 92)));
 }
 
 // The initials are always there; a photo fades in over them.
-function Tile({ node, portrait, size }: { node: ApiNode; portrait?: Portrait; size: Layout | null }) {
+function Tile({
+  node,
+  portrait,
+  size,
+  ideaSize,
+}: {
+  node: ApiNode;
+  portrait?: Portrait;
+  size: Layout | null;
+  ideaSize?: number;
+}) {
   const [loaded, setLoaded] = useState(false);
   const style = size ? ({ width: size.tile, height: size.tileH } as CSSProperties) : undefined;
   if (node.type !== "person") {
     return (
-      <span
-        className="tile idea"
-        style={{ ...style, fontSize: size ? ideaFontSize(node.label, size.tile) : undefined }}
-      >
+      <span className="tile idea" style={{ ...style, fontSize: ideaSize }}>
         {node.label}
       </span>
     );

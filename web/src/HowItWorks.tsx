@@ -1,9 +1,5 @@
-import { useState } from "react";
-import { Columns, total } from "./Columns";
+import { RoundsDemo } from "./graph/RoundsDemo";
 import measured from "./measured.json";
-
-const { example } = measured;
-const levels = example.levels as { side: "start" | "end"; depth: number; reached: number }[];
 
 const relations: [string, string][] = [
   ["Discoverer or inventor (P61)", "discovered or invented by"],
@@ -16,37 +12,6 @@ const relations: [string, string][] = [
   ["Part of (P361)", "part of"],
   ["Subclass of (P279)", "kind of"],
 ];
-
-function Walkthrough() {
-  const [step, setStep] = useState(0);
-  const shown = levels.slice(0, step);
-  const done = step > levels.length;
-  const last = shown[shown.length - 1];
-  const caption = done
-    ? "The two sides touch. The steps between them are the path."
-    : last
-      ? `Step ${last.depth}: the ${last.side === "start" ? example.from : example.to} side reached ${last.reached.toLocaleString()} more ideas.`
-      : `${example.from} is on the left and ${example.to} on the right. Each is one idea so far.`;
-  return (
-    <figure className="walk">
-      <Columns levels={shown} closing={done} />
-      <p className="totals">
-        <span data-side="start">
-          <b>{example.from}</b> {total(shown, "start").toLocaleString()} reached
-        </span>
-        <span data-side="end">
-          {total(shown, "end").toLocaleString()} reached <b>{example.to}</b>
-        </span>
-      </p>
-      <figcaption aria-live="polite">{caption}</figcaption>
-      <p>
-        <button type="button" className="outline" onClick={() => setStep(done ? 0 : step + 1)}>
-          {done ? "Start over" : "Step"}
-        </button>
-      </p>
-    </figure>
-  );
-}
 
 export function HowItWorks() {
   return (
@@ -88,21 +53,21 @@ export function HowItWorks() {
       <h2>How a search runs</h2>
       <p>
         The search grows from both ends at once and stops when the two sides touch. That finds the fewest hops
-        while looking at far fewer ideas than a search from one end. This is a real search, replayed step by
-        step.
+        while looking at far fewer ideas than a search from one end. Below is a real search, Marie Curie to
+        Charles Darwin, replayed one round at a time.
       </p>
-      <Walkthrough />
+      <RoundsDemo />
       <p>
-        On the live site the same columns appear as the server finds each step, and then the chain replaces
-        them.
+        On the live site the same picture is drawn from the rounds the server sends, up to 700 ideas per
+        round, and the chain it found is lit when the two sides meet.
       </p>
 
       <h2>What it cannot do</h2>
       <ul>
         <li>It only knows the nine kinds of statement above, and Wikidata is missing many real links.</li>
         <li>
-          The shortest chain often passes through a broad field like physics, so some chains read better than
-          others.
+          Broad fields like physics link almost everything. The search avoids them when that costs at most one
+          extra hop, but some chains still pass through one.
         </li>
         <li>Photos come from Wikimedia Commons when the licence is clear. Otherwise you see initials.</li>
       </ul>

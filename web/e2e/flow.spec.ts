@@ -16,13 +16,13 @@ test("a shared link searches live and shows the real relations", async ({ page }
   await expect(page.getByRole("status")).toContainText("2 hops");
 });
 
-test("search by typing, then trace", async ({ page }) => {
+test("search by typing, then run BFS", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("combobox", { name: "From" }).fill("Saul");
   await page.getByRole("option", { name: /Saul Kripke/ }).click();
   await page.getByRole("combobox", { name: "To" }).fill("Alan");
   await page.getByRole("option", { name: /Alan Turing/ }).click();
-  await page.getByRole("button", { name: "Trace" }).click();
+  await page.getByRole("button", { name: "Run BFS" }).click();
   await expect(page).toHaveURL(/from=Q2&to=Q7251/);
   await expect(page.getByRole("status")).toContainText("1 hop", { timeout: 15_000 });
 });
@@ -40,9 +40,9 @@ test("unconnected ideas say so", async ({ page }) => {
   await expect(page.getByRole("status")).toContainText("No chain connects", { timeout: 15_000 });
 });
 
-test("double clicking Trace runs one search and ends on the answer", async ({ page }) => {
+test("double clicking Run BFS runs one search and ends on the answer", async ({ page }) => {
   await page.goto("/?from=Q937&to=Q7251");
-  await page.getByRole("button", { name: "Trace" }).dblclick();
+  await page.getByRole("button", { name: "Run BFS" }).dblclick();
   await expect(page.getByRole("status")).toContainText("3 hops");
 });
 
@@ -90,11 +90,13 @@ test("how a search runs goes one round at a time", async ({ page }) => {
   await expect(page.getByText(/^Round 2:/)).toBeVisible();
 });
 
-test("how it works has its own address and the demo plays to the meeting point", async ({ page }) => {
+test("how it works has its own address and the same round by round demo", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "How it works" }).first().click();
   await expect(page).toHaveURL(/\/how-it-works$/);
-  const step = page.getByRole("button", { name: "Step" });
-  while (await step.isVisible()) await step.click();
-  await expect(page.getByText(/The two sides touch/)).toBeVisible();
+  await page.getByRole("button", { name: "First round" }).click();
+  await expect(page.getByText(/^Round 1:/)).toBeVisible();
+  const next = page.getByRole("button", { name: "Next round" });
+  while (await next.count()) await next.click();
+  await expect(page.getByText(/two sides/i).first()).toBeVisible();
 });
